@@ -1,0 +1,604 @@
+
+/* =========================================
+   ADMIN EXAM MANAGEMENT
+========================================= */
+
+.admin-exam-management {
+  width: 100%;
+  min-width: 0;
+  padding: 28px;
+  color: #e8edf7;
+  background: #0b1220;
+  box-sizing: border-box;
+  min-height: 100%;
+}
+
+.admin-exam-management * {
+  box-sizing: border-box;
+}
+
+/* =========================================
+   PAGE HEADER
+========================================= */
+
+.admin-exam-header,
+.admin-exam-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.admin-exam-header h1 {
+  margin: 0 0 9px;
+  color: #f8fafc;
+  font-size: 27px;
+  font-weight: 750;
+  letter-spacing: -0.7px;
+}
+
+.admin-exam-header p,
+.admin-exam-list-header p {
+  margin: 0;
+  color: #a8b4c8;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* =========================================
+   BUTTONS
+========================================= */
+
+.admin-exam-primary-button,
+.admin-exam-refresh-button {
+  min-height: 42px;
+  padding: 11px 18px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.admin-exam-primary-button {
+  color: #ffffff;
+  background: #635bff;
+  border-color: #7770ff;
+  box-shadow: 0 5px 18px rgba(99, 91, 255, 0.2);
+}
+
+.admin-exam-primary-button:hover {
+  background: #5148e5;
+  transform: translateY(-1px);
+}
+
+.admin-exam-primary-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.admin-exam-refresh-button {
+  color: #dbe5f5;
+  background: #172338;
+  border-color: #33445e;
+}
+
+.admin-exam-refresh-button:hover {
+  background: #22324c;
+}
+
+/* =========================================
+   STATISTICS
+========================================= */
+
+.admin-exam-statistics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 30px;
+}
+
+.admin-exam-stat-card {
+  padding: 20px;
+  background: #131e30;
+  border: 1px solid #29374d;
+  border-radius: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.admin-exam-stat-card span {
+  color: #aab8cc;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.admin-exam-stat-card strong {
+  color: #ffffff;
+  font-size: 29px;
+  font-weight: 750;
+}
+
+/* =========================================
+   CREATE EXAM FORM
+========================================= */
+
+.admin-exam-create-form {
+  width: 100%;
+  margin: 0 0 32px;
+  padding: 28px;
+  background: #111c2d;
+  border: 1px solid #2b3b53;
+  border-radius: 16px;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.2);
+}
+
+.admin-exam-form-heading {
+  margin-bottom: 28px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #2b3b53;
+}
+
+.admin-exam-form-heading h2 {
+  margin: 0 0 8px;
+  color: #ffffff;
+  font-size: 22px;
+  font-weight: 750;
+}
+
+.admin-exam-form-heading p {
+  margin: 0;
+  color: #aab8cc;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* FORM SECTIONS */
+
+.admin-exam-form-section {
+  margin-bottom: 25px;
+  padding: 22px;
+  background: #172438;
+  border: 1px solid #2d405a;
+  border-radius: 12px;
+}
+
+.admin-exam-form-section h3 {
+  margin: 0 0 16px;
+  color: #f1f5ff;
+  font-size: 16px;
+  font-weight: 750;
+}
+
+.admin-exam-form-section > p {
+  margin: -7px 0 20px;
+  color: #aebbd0;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* FORM LABELS AND INPUTS */
+
+.admin-exam-form-section label {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-bottom: 18px;
+  color: #dce6f5;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.admin-exam-form-section label:last-child {
+  margin-bottom: 0;
+}
+
+.admin-exam-form-section input:not([type="checkbox"]),
+.admin-exam-form-section select,
+.admin-exam-form-section textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 11px 13px;
+  color: #f8fafc;
+  background: #0c1728;
+  border: 1px solid #40516b;
+  border-radius: 8px;
+  outline: none;
+  font-family: inherit;
+  font-size: 14px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.admin-exam-form-section input::placeholder,
+.admin-exam-form-section textarea::placeholder {
+  color: #8190a7;
+}
+
+.admin-exam-form-section input:focus,
+.admin-exam-form-section select:focus,
+.admin-exam-form-section textarea:focus {
+  border-color: #817bff;
+  box-shadow: 0 0 0 3px rgba(99, 91, 255, 0.16);
+}
+
+.admin-exam-form-section select option {
+  color: #f8fafc;
+  background: #172438;
+}
+
+.admin-exam-form-section textarea {
+  min-height: 105px;
+  resize: vertical;
+}
+
+.admin-exam-form-section small {
+  color: #aab8cc;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* FORM GRID */
+
+.admin-exam-form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.admin-exam-form-grid label {
+  margin: 0;
+}
+
+/* =========================================
+   BLUEPRINT
+========================================= */
+
+.admin-exam-blueprint-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.admin-exam-blueprint-list label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 13px;
+  background: #0d192b;
+  border: 1px solid #33465f;
+  border-radius: 9px;
+}
+
+.admin-exam-blueprint-list label > span {
+  color: #e4ebf7;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.admin-exam-percentage-input {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.admin-exam-percentage-input input {
+  width: 75px !important;
+  min-height: 38px !important;
+  padding: 7px !important;
+  text-align: center;
+}
+
+.admin-exam-percentage-input span {
+  color: #c4d0e1;
+  font-size: 13px;
+}
+
+.admin-exam-total {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 13px 15px;
+  color: #cbd6e6;
+  background: #0d192b;
+  border: 1px solid #33465f;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.admin-exam-total strong {
+  font-size: 16px;
+}
+
+.admin-exam-total .valid {
+  color: #4ade80;
+}
+
+.admin-exam-total .invalid {
+  color: #fb7185;
+}
+
+/* =========================================
+   CHECKBOXES
+========================================= */
+
+.admin-exam-form-section .admin-exam-checkbox-label {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 11px;
+  margin: 0 0 14px;
+  color: #dce6f5;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.admin-exam-checkbox-label:last-child {
+  margin-bottom: 0;
+}
+
+.admin-exam-checkbox-label input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: #756dff;
+  cursor: pointer;
+}
+
+/* FORM ACTIONS */
+
+.admin-exam-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-top: 5px;
+}
+
+/* =========================================
+   EXAM LIST
+========================================= */
+
+.admin-exam-list-section {
+  padding: 24px;
+  background: #131e30;
+  border: 1px solid #29374d;
+  border-radius: 14px;
+}
+
+.admin-exam-list-header {
+  margin-bottom: 22px;
+}
+
+.admin-exam-list-header h2 {
+  margin: 0 0 7px;
+  color: #f8fafc;
+  font-size: 19px;
+  font-weight: 750;
+}
+
+.admin-exam-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.admin-exam-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  min-width: 750px;
+}
+
+.admin-exam-table th {
+  padding: 14px;
+  color: #aebbd0;
+  background: #1a2940;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.admin-exam-table td {
+  padding: 16px 14px;
+  color: #dce6f5;
+  border-bottom: 1px solid #29374d;
+  font-size: 13px;
+}
+
+.admin-exam-table td strong {
+  display: block;
+  color: #f8fafc;
+  margin-bottom: 5px;
+}
+
+.admin-exam-table td small {
+  display: block;
+  color: #9eacc1;
+  font-size: 11px;
+}
+
+/* STATUS */
+
+.admin-exam-status {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 750;
+  text-transform: capitalize;
+}
+
+.admin-exam-status.draft {
+  color: #fbbf24;
+  background: rgba(251, 191, 36, 0.12);
+}
+
+.admin-exam-status.published {
+  color: #4ade80;
+  background: rgba(74, 222, 128, 0.12);
+}
+
+.admin-exam-status.archived {
+  color: #cbd5e1;
+  background: rgba(148, 163, 184, 0.13);
+}
+
+/* ACTIONS */
+
+.admin-exam-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.admin-exam-actions button {
+  padding: 7px 10px;
+  color: #dce6f5;
+  background: #263852;
+  border: 1px solid #405675;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.admin-exam-actions button:hover {
+  background: #354b6c;
+}
+
+.admin-exam-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.admin-exam-actions .admin-exam-delete-button {
+  color: #fda4af;
+  background: rgba(244, 63, 94, 0.1);
+  border-color: rgba(244, 63, 94, 0.3);
+}
+
+/* =========================================
+   EMPTY / ERROR / LOADING
+========================================= */
+
+.admin-exam-empty {
+  padding: 55px 20px;
+  text-align: center;
+}
+
+.admin-exam-empty-icon {
+  margin-bottom: 15px;
+  font-size: 38px;
+}
+
+.admin-exam-empty h3 {
+  margin: 0 0 9px;
+  color: #f8fafc;
+  font-size: 17px;
+}
+
+.admin-exam-empty p {
+  margin: 0;
+  color: #aab8cc;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.admin-exam-loading {
+  padding: 40px;
+  color: #dce6f5;
+  background: #0b1220;
+  font-size: 15px;
+}
+
+.admin-exam-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 20px;
+  padding: 13px 16px;
+  color: #fecaca;
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: 9px;
+  font-size: 13px;
+}
+
+.admin-exam-error button {
+  padding: 7px 12px;
+  color: #ffffff;
+  background: #991b1b;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 900px) {
+  .admin-exam-statistics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-exam-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .admin-exam-management {
+    padding: 16px;
+  }
+
+  .admin-exam-header,
+  .admin-exam-list-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-exam-create-form,
+  .admin-exam-list-section {
+    padding: 16px;
+  }
+
+  .admin-exam-form-section {
+    padding: 16px;
+  }
+
+  .admin-exam-statistics {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .admin-exam-stat-card {
+    padding: 15px;
+  }
+
+  .admin-exam-stat-card strong {
+    font-size: 24px;
+  }
+
+  .admin-exam-form-grid,
+  .admin-exam-blueprint-list {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-exam-form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .admin-exam-form-actions button {
+    width: 100%;
+  }
+}

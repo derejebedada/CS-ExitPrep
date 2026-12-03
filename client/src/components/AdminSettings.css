@@ -1,0 +1,374 @@
+
+.admin-settings {
+  width: 100%;
+  padding: 24px;
+  color: #e5e7eb;
+  animation: settingsFadeIn 0.35s ease;
+}
+
+@keyframes settingsFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* HEADER */
+
+.settings-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+.settings-eyebrow {
+  color: #60a5fa;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.settings-header h2 {
+  color: #f8fafc;
+  font-size: 28px;
+  margin: 8px 0;
+}
+
+.settings-header p {
+  color: #94a3b8;
+  font-size: 14px;
+  margin: 0;
+}
+
+.settings-header-icon {
+  width: 55px;
+  height: 55px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #172033;
+  border: 1px solid #29364b;
+  border-radius: 15px;
+  font-size: 25px;
+}
+
+/* CONTENT */
+
+.settings-content {
+  max-width: 850px;
+}
+
+/* PROFILE CARD */
+
+.settings-profile-card {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 24px;
+  margin-bottom: 22px;
+  background: #111c2e;
+  border: 1px solid #263449;
+  border-radius: 14px;
+}
+
+.settings-avatar {
+  width: 65px;
+  height: 65px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+  border-radius: 50%;
+  color: white;
+  font-size: 27px;
+  font-weight: 800;
+}
+
+.settings-profile-card h3 {
+  color: #f8fafc;
+  font-size: 17px;
+  margin: 0 0 5px;
+}
+
+.settings-profile-card p {
+  color: #94a3b8;
+  font-size: 13px;
+  margin: 0 0 10px;
+}
+
+.settings-role {
+  display: inline-block;
+  padding: 5px 10px;
+  background: #172f52;
+  border-radius: 20px;
+  color: #60a5fa;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* FORM CARD */
+
+.settings-form-card {
+  padding: 25px;
+  background: #111c2e;
+  border: 1px solid #263449;
+  border-radius: 14px;
+}
+
+.settings-card-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.settings-card-heading h3 {
+  color: #f1f5f9;
+  font-size: 17px;
+  margin: 0 0 6px;
+}
+
+.settings-card-heading p {
+  color: #94a3b8;
+  font-size: 13px;
+  margin: 0;
+}
+
+.settings-card-heading > span {
+  font-size: 23px;
+}
+
+/* INPUTS */
+
+.settings-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-bottom: 22px;
+}
+
+.settings-form-group label {
+  color: #cbd5e1;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.settings-form-group input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px 15px;
+  background: #0b1424;
+  border: 1px solid #334155;
+  border-radius: 9px;
+  outline: none;
+  color: #f8fafc;
+  font-size: 14px;
+  transition: border-color 0.2s ease;
+}
+
+.settings-form-group input:focus {
+  border-color: #3b82f6;
+}
+
+.settings-form-group input::placeholder {
+  color: #64748b;
+}
+
+.settings-form-group small {
+  color: #64748b;
+  font-size: 11px;
+}
+
+/* BUTTONS */
+
+.settings-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #263449;
+}
+
+.settings-form-actions button {
+  padding: 11px 20px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.settings-reset-button {
+  background: #1e293b;
+  border: 1px solid #475569;
+  color: #cbd5e1;
+}
+
+.settings-reset-button:hover:not(:disabled) {
+  background: #334155;
+}
+
+.settings-save-button {
+  background: #2563eb;
+  border: 1px solid #2563eb;
+  color: white;
+}
+
+.settings-save-button:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.settings-form-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* MESSAGES */
+
+.settings-message {
+  padding: 12px 15px;
+  margin-bottom: 20px;
+  border-radius: 9px;
+  font-size: 13px;
+}
+
+.settings-message.error {
+  background: #451a1a;
+  border: 1px solid #991b1b;
+  color: #fecaca;
+}
+
+.settings-message.success {
+  background: #123326;
+  border: 1px solid #166534;
+  color: #bbf7d0;
+}
+
+/* SECURITY CARD */
+
+.settings-security-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  padding: 20px;
+  margin-top: 22px;
+  background: #111c2e;
+  border: 1px solid #263449;
+  border-radius: 14px;
+}
+
+.settings-security-icon {
+  font-size: 23px;
+}
+
+.settings-security-card h3 {
+  color: #f1f5f9;
+  font-size: 14px;
+  margin: 0 0 7px;
+}
+
+.settings-security-card p {
+  color: #94a3b8;
+  font-size: 12px;
+  line-height: 1.7;
+  margin: 0;
+}
+
+/* LOADING */
+
+.admin-settings-loading {
+  min-height: 300px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  color: #94a3b8;
+}
+
+.settings-spinner {
+  width: 35px;
+  height: 35px;
+  border: 3px solid #263449;
+  border-top-color: #3b82f6;
+  border-radius: 50%;
+  animation: settingsSpin 0.8s linear infinite;
+}
+
+@keyframes settingsSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 650px) {
+  .admin-settings {
+    padding: 15px;
+  }
+
+  .settings-header h2 {
+    font-size: 23px;
+  }
+
+  .settings-profile-card {
+    padding: 18px;
+    gap: 14px;
+  }
+
+  .settings-form-card {
+    padding: 18px;
+  }
+
+  .settings-form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .settings-form-actions button {
+    width: 100%;
+  }
+}
+
+/* CHANGE PASSWORD */
+.settings-password-card {
+  margin-top: 22px;
+}
+
+.settings-password-card .settings-form-group {
+  max-width: 100%;
+}
+
+.settings-password-card input {
+  letter-spacing: 0.3px;
+}
+
+.settings-password-card .settings-form-actions {
+  justify-content: flex-end;
+}
+
+.settings-password-card .settings-save-button {
+  min-width: 170px;
+}
+
+.settings-password-card .settings-save-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* PASSWORD FORM RESPONSIVE */
+@media (max-width: 650px) {
+  .settings-password-card .settings-form-actions {
+    flex-direction: column;
+  }
+
+  .settings-password-card .settings-save-button {
+    width: 100%;
+  }
+}

@@ -1,0 +1,676 @@
+
+/* =====================================================
+CS EXITPREP — PREMIUM ADMIN LEARNING MATERIALS
+===================================================== */
+
+.admin-learning-materials {
+  width: 100%;
+  min-width: 0;
+  color: #e8edf7;
+  padding: 4px;
+  animation: materialsFadeIn 0.35s ease;
+}
+
+@keyframes materialsFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =====================================================
+   PAGE HEADER
+===================================================== */
+
+.learning-materials-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+}
+
+.learning-materials-heading h1 {
+  color: #f8fafc;
+  font-size: 27px;
+  font-weight: 750;
+  letter-spacing: -0.7px;
+  margin: 0 0 7px;
+}
+
+.learning-materials-heading p {
+  color: #94a3b8;
+  font-size: 14px;
+  margin: 0;
+  line-height: 1.6;
+}
+
+.learning-material-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.learning-material-header-actions button {
+  min-height: 43px;
+  padding: 0 19px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #2563eb, #4f46e5);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: 0.2s ease;
+  box-shadow: 0 5px 16px rgba(37, 99, 235, 0.2);
+}
+
+.learning-material-header-actions button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(37, 99, 235, 0.3);
+}
+
+/* =====================================================
+   STATISTICS CARDS
+===================================================== */
+
+.learning-material-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 25px;
+}
+
+.learning-material-stat-card {
+  position: relative;
+  overflow: hidden;
+  padding: 21px;
+  min-height: 115px;
+  background: linear-gradient(145deg, #17243a, #111c30);
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  border-radius: 15px;
+  transition: 0.25s ease;
+}
+
+.learning-material-stat-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(59, 130, 246, 0.4);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.16);
+}
+
+.learning-material-stat-card h3 {
+  color: #94a3b8;
+  font-size: 12px;
+  font-weight: 600;
+  margin: 0 0 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+}
+
+.learning-material-stat-card p {
+  color: #f8fafc;
+  font-size: 29px;
+  font-weight: 750;
+  margin: 0;
+  letter-spacing: -1px;
+}
+
+/* =====================================================
+   SUCCESS AND ERROR MESSAGES
+===================================================== */
+
+.material-success-message,
+.admin-learning-materials .error-message {
+  padding: 13px 16px;
+  margin-bottom: 20px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.material-success-message {
+  color: #86efac;
+  background: rgba(22, 163, 74, 0.1);
+  border: 1px solid rgba(34, 197, 94, 0.25);
+}
+
+.admin-learning-materials .error-message {
+  color: #fca5a5;
+  background: rgba(220, 38, 38, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.25);
+}
+
+/* =====================================================
+   FORM CONTAINER
+===================================================== */
+
+.learning-material-form {
+  padding: 25px;
+  margin-bottom: 27px;
+  background: #111e32;
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: 16px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.12);
+}
+
+.learning-material-form-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 24px;
+}
+
+.learning-material-form-heading h2 {
+  color: #f8fafc;
+  font-size: 19px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.learning-material-form-heading p {
+  color: #94a3b8;
+  font-size: 13px;
+  margin: 6px 0 0;
+}
+
+/* =====================================================
+   FORM FIELDS
+===================================================== */
+
+.learning-material-form .material-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 19px;
+  min-width: 0;
+}
+
+.learning-material-form label {
+  color: #cbd5e1;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.learning-material-form input,
+.learning-material-form select,
+.learning-material-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 11px 13px;
+  background: #0b1526;
+  color: #e2e8f0;
+  border: 1px solid #293951;
+  border-radius: 9px;
+  outline: none;
+  font-family: inherit;
+  font-size: 13px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.learning-material-form textarea {
+  min-height: 180px;
+  resize: vertical;
+  line-height: 1.7;
+}
+
+.learning-material-form input::placeholder,
+.learning-material-form textarea::placeholder {
+  color: #64748b;
+}
+
+.learning-material-form input:focus,
+.learning-material-form select:focus,
+.learning-material-form textarea:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+}
+
+.learning-material-form select option {
+  background: #111e32;
+  color: #e2e8f0;
+}
+
+.learning-material-form input:disabled,
+.learning-material-form select:disabled,
+.learning-material-form textarea:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* =====================================================
+   FORM ACTIONS
+===================================================== */
+
+.material-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 11px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+
+.material-form-actions button {
+  min-height: 42px;
+  padding: 0 19px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.material-form-actions button[type="submit"] {
+  color: white;
+  background: linear-gradient(135deg, #2563eb, #4f46e5);
+}
+
+.material-form-actions button[type="button"] {
+  color: #cbd5e1;
+  background: #26364d;
+  border-color: #3a4b63;
+}
+
+.material-form-actions button:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.12);
+}
+
+.material-form-actions button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* =====================================================
+   MATERIALS TOOLBAR
+===================================================== */
+
+.learning-material-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.learning-material-toolbar input,
+.learning-material-toolbar select {
+  min-height: 42px;
+  padding: 10px 13px;
+  color: #e2e8f0;
+  background: #111e32;
+  border: 1px solid #293951;
+  border-radius: 9px;
+  outline: none;
+  font-size: 13px;
+}
+
+.learning-material-toolbar input {
+  flex: 1;
+  min-width: 200px;
+}
+
+.learning-material-toolbar select {
+  min-width: 155px;
+}
+
+.learning-material-toolbar input:focus,
+.learning-material-toolbar select:focus {
+  border-color: #3b82f6;
+}
+
+.learning-material-toolbar input::placeholder {
+  color: #64748b;
+}
+
+/* =====================================================
+   MATERIALS TABLE
+===================================================== */
+
+.learning-material-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  background: #111e32;
+  border: 1px solid rgba(148, 163, 184, 0.13);
+  border-radius: 14px;
+}
+
+.learning-material-table {
+  width: 100%;
+  min-width: 750px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.learning-material-table thead {
+  background: #192941;
+}
+
+.learning-material-table th {
+  padding: 15px 17px;
+  color: #94a3b8;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.65px;
+  white-space: nowrap;
+}
+
+.learning-material-table td {
+  padding: 16px 17px;
+  color: #cbd5e1;
+  font-size: 13px;
+  border-top: 1px solid rgba(148, 163, 184, 0.1);
+  vertical-align: middle;
+}
+
+.learning-material-table tbody tr {
+  transition: background 0.2s ease;
+}
+
+.learning-material-table tbody tr:hover {
+  background: rgba(59, 130, 246, 0.055);
+}
+
+.learning-material-table td:first-child {
+  color: #f1f5f9;
+  font-weight: 600;
+}
+
+.learning-material-results {
+  color: #94a3b8;
+  font-size: 12px;
+  margin-top: 15px;
+}
+
+/* =====================================================
+   STATUS BADGES
+===================================================== */
+
+.material-status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 10px;
+  border-radius: 30px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.material-status-badge.status-draft {
+  color: #fbbf24;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.2);
+}
+
+.material-status-badge.status-published {
+  color: #4ade80;
+  background: rgba(34, 197, 94, 0.12);
+  border: 1px solid rgba(34, 197, 94, 0.2);
+}
+
+.material-status-badge.status-archived {
+  color: #cbd5e1;
+  background: rgba(148, 163, 184, 0.12);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+/* =====================================================
+   TABLE ACTION BUTTONS
+===================================================== */
+
+.material-row-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.material-row-actions button {
+  padding: 7px 10px;
+  color: #bfdbfe;
+  background: rgba(37, 99, 235, 0.12);
+  border: 1px solid rgba(59, 130, 246, 0.2);
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.material-row-actions button:hover {
+  color: white;
+  background: #2563eb;
+}
+
+.material-row-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* =====================================================
+   EMPTY AND LOADING STATES
+===================================================== */
+
+.admin-learning-materials .loading-state,
+.admin-learning-materials .empty-state {
+  padding: 45px 20px;
+  color: #94a3b8;
+  text-align: center;
+  font-size: 14px;
+}
+
+.admin-learning-materials .empty-state h3 {
+  color: #e2e8f0;
+  font-size: 17px;
+  margin-bottom: 8px;
+}
+
+/* =====================================================
+   MATERIAL DETAILS MODAL
+===================================================== */
+
+.material-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  background: rgba(2, 6, 23, 0.78);
+  backdrop-filter: blur(7px);
+}
+
+.material-details-modal {
+  width: 100%;
+  max-width: 850px;
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 27px;
+  color: #e2e8f0;
+  background: #111e32;
+  border: 1px solid #33445e;
+  border-radius: 17px;
+  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.45);
+  animation: modalEnter 0.25s ease;
+}
+
+@keyframes modalEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.material-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 15px;
+  padding-bottom: 19px;
+  border-bottom: 1px solid #293951;
+}
+
+.material-modal-header h2 {
+  color: #f8fafc;
+  font-size: 21px;
+  margin: 0;
+}
+
+.material-modal-header button {
+  width: 35px;
+  height: 35px;
+  flex-shrink: 0;
+  color: #cbd5e1;
+  background: #26364d;
+  border: 1px solid #3a4b63;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 18px;
+}
+
+.material-modal-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 19px 0;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.material-modal-content {
+  padding: 20px;
+  background: #0b1526;
+  border: 1px solid #293951;
+  border-radius: 11px;
+  color: #cbd5e1;
+  font-size: 14px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.material-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+/* =====================================================
+   SCROLLBARS
+===================================================== */
+
+.learning-material-table-wrapper::-webkit-scrollbar,
+.material-details-modal::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.learning-material-table-wrapper::-webkit-scrollbar-track,
+.material-details-modal::-webkit-scrollbar-track {
+  background: #0b1526;
+}
+
+.learning-material-table-wrapper::-webkit-scrollbar-thumb,
+.material-details-modal::-webkit-scrollbar-thumb {
+  background: #344760;
+  border-radius: 10px;
+}
+
+/* =====================================================
+   RESPONSIVE DESIGN
+===================================================== */
+
+@media (max-width: 1100px) {
+  .learning-material-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .admin-learning-materials {
+    padding: 0;
+  }
+
+  .learning-materials-heading {
+    align-items: flex-start;
+  }
+
+  .learning-materials-heading h1 {
+    font-size: 23px;
+  }
+
+  .learning-material-stats {
+    gap: 10px;
+  }
+
+  .learning-material-stat-card {
+    padding: 16px;
+    min-height: 100px;
+  }
+
+  .learning-material-stat-card p {
+    font-size: 25px;
+  }
+
+  .learning-material-form {
+    padding: 18px;
+  }
+
+  .learning-material-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .learning-material-toolbar input,
+  .learning-material-toolbar select {
+    width: 100%;
+  }
+
+  .material-details-modal {
+    padding: 19px;
+  }
+
+  .material-modal-header h2 {
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 420px) {
+  .learning-material-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .learning-material-header-actions,
+  .learning-material-header-actions button {
+    width: 100%;
+  }
+
+  .material-form-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .material-form-actions button {
+    width: 100%;
+  }
+}

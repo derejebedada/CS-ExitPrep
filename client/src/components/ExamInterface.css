@@ -1,0 +1,259 @@
+
+/* =====================================
+   PREMIUM EXAMINATION INTERFACE
+===================================== */
+
+.exam-interface {
+  min-height: 100vh;
+  padding: 32px;
+  background: #f4f7fc;
+  color: #17233d;
+}
+
+/* HEADER */
+
+.exam-interface-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  padding: 28px 32px;
+  background: #101d35;
+  color: #ffffff;
+  border-radius: 18px;
+  margin-bottom: 24px;
+}
+
+.exam-interface-header span {
+  display: block;
+  color: #9db3d2;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.exam-interface-header h2 {
+  margin: 10px 0 6px;
+  font-size: 25px;
+}
+
+.exam-interface-header p {
+  margin: 0;
+  color: #b5c4da;
+  font-size: 14px;
+}
+
+.exam-timer {
+  min-width: 150px;
+  padding: 16px 22px;
+  text-align: center;
+  background: #1c2d49;
+  border: 1px solid #344967;
+  border-radius: 12px;
+}
+
+.exam-timer strong {
+  display: block;
+  margin-top: 8px;
+  font-size: 25px;
+  color: #ffffff;
+}
+
+/* PROGRESS */
+
+.exam-progress-card {
+  padding: 24px;
+  margin-bottom: 24px;
+  background: #ffffff;
+  border: 1px solid #e5eaf2;
+  border-radius: 16px;
+}
+
+.exam-progress-card > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.exam-progress-card span {
+  color: #718096;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.exam-progress-card strong {
+  font-size: 14px;
+}
+
+.exam-progress-track {
+  height: 8px;
+  overflow: hidden;
+  background: #e9eef5;
+  border-radius: 20px;
+}
+
+.exam-progress-track div {
+  height: 100%;
+  background: #16a085;
+  border-radius: 20px;
+  transition: width 0.3s ease;
+}
+
+/* QUESTION CARD */
+
+.exam-question-card {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 36px;
+  background: #ffffff;
+  border: 1px solid #e5eaf2;
+  border-radius: 18px;
+  box-shadow: 0 8px 30px rgba(20, 40, 75, 0.04);
+}
+
+.exam-question-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+.exam-question-top span {
+  padding: 8px 13px;
+  color: #176b62;
+  background: #e9f7f3;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.exam-question-card h2 {
+  margin: 0 0 30px;
+  color: #17233d;
+  font-size: 22px;
+  line-height: 1.6;
+}
+
+/* ANSWER OPTIONS */
+
+.exam-options {
+  display: grid;
+  gap: 14px;
+}
+
+.exam-option {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 18px;
+  text-align: left;
+  background: #ffffff;
+  border: 1px solid #e0e6ef;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.exam-option:hover {
+  border-color: #16a085;
+  background: #f5fbf9;
+}
+
+.exam-option > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  color: #53647c;
+  background: #edf1f6;
+  border-radius: 9px;
+  font-weight: 700;
+}
+
+.exam-option strong {
+  color: #27364e;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.exam-option.selected {
+  background: #edf9f5;
+  border: 2px solid #16a085;
+}
+
+.exam-option.selected > span {
+  color: #ffffff;
+  background: #16a085;
+}
+
+/* NAVIGATION */
+
+.exam-navigation {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 36px;
+  padding-top: 24px;
+  border-top: 1px solid #e9edf3;
+}
+
+.exam-navigation button {
+  padding: 13px 22px;
+  color: #ffffff;
+  background: #172b4d;
+  border: none;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.exam-navigation button:hover:not(:disabled) {
+  background: #16a085;
+}
+
+.exam-navigation button:disabled {
+  color: #98a3b3;
+  background: #edf0f4;
+  cursor: not-allowed;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+  .exam-interface {
+    padding: 16px;
+  }
+
+  .exam-interface-header {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 22px;
+  }
+
+  .exam-timer {
+    width: 100%;
+  }
+
+  .exam-progress-card {
+    padding: 18px;
+  }
+
+  .exam-question-card {
+    padding: 22px 18px;
+  }
+
+  .exam-question-card h2 {
+    font-size: 19px;
+  }
+
+  .exam-navigation button {
+    padding: 12px 14px;
+    font-size: 12px;
+  }
+}

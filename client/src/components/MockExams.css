@@ -1,0 +1,787 @@
+
+/* =========================================
+   MOCK EXAMS — MAIN LAYOUT
+========================================= */
+
+.mock-exams {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  width: 100%;
+  color: #17233d;
+}
+
+.mock-exams * {
+  box-sizing: border-box;
+}
+
+/* =========================================
+   PAGE HEADING
+========================================= */
+
+.mock-exams-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.mock-eyebrow,
+.mock-section-label {
+  display: block;
+  margin-bottom: 9px;
+  color: #315efb;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.mock-exams-heading h1 {
+  margin: 0;
+  color: #17233d;
+  font-size: 31px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.mock-exams-heading p {
+  max-width: 650px;
+  margin: 9px 0 0;
+  color: #66748b;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.mock-heading-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  background: #edf2ff;
+  border: 1px solid #dce5ff;
+  border-radius: 16px;
+  color: #315efb;
+  font-size: 25px;
+}
+
+/* =========================================
+   HERO BANNER
+========================================= */
+
+.mock-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 260px;
+  overflow: hidden;
+  padding: 36px 42px;
+  background:
+    radial-gradient(circle at 80% 30%, rgba(72, 111, 255, 0.22), transparent 30%),
+    linear-gradient(115deg, #101d38 0%, #192f58 65%, #203d70 100%);
+  border-radius: 20px;
+  box-shadow: 0 12px 30px rgba(16, 29, 56, 0.13);
+}
+
+.mock-hero::before {
+  position: absolute;
+  top: -130px;
+  right: 120px;
+  width: 310px;
+  height: 310px;
+  content: "";
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 50%;
+}
+
+.mock-hero::after {
+  position: absolute;
+  right: -100px;
+  bottom: -200px;
+  width: 390px;
+  height: 390px;
+  content: "";
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 50%;
+}
+
+.mock-hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 590px;
+}
+
+.mock-hero-label {
+  display: inline-block;
+  margin-bottom: 14px;
+  color: #a9bcff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.mock-hero-content h2 {
+  margin: 0;
+  color: #ffffff;
+  font-size: 29px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.8px;
+}
+
+.mock-hero-content p {
+  max-width: 510px;
+  margin: 13px 0 20px;
+  color: #c1cce0;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.mock-hero-points {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 17px;
+}
+
+.mock-hero-points span {
+  color: #e1eaff;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.mock-hero-points span::first-letter {
+  color: #8eacff;
+}
+
+.mock-hero-visual {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 210px;
+  height: 190px;
+  flex-shrink: 0;
+}
+
+.mock-hero-circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 155px;
+  height: 155px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 50%;
+  box-shadow: 0 0 45px rgba(74, 112, 255, 0.18);
+}
+
+.mock-hero-document {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+  width: 82px;
+  height: 108px;
+  padding: 12px;
+  background: #ffffff;
+  border-radius: 9px;
+  box-shadow: 0 12px 25px rgba(0, 0, 0, 0.2);
+  transform: rotate(-7deg);
+}
+
+.mock-hero-document span {
+  color: #315efb;
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.mock-hero-document div {
+  width: 100%;
+  height: 4px;
+  background: #e6ebf5;
+  border-radius: 5px;
+}
+
+.mock-hero-document div:nth-of-type(2) {
+  width: 75%;
+}
+
+.mock-hero-document div:nth-of-type(3) {
+  width: 90%;
+}
+
+.mock-hero-document div:nth-of-type(4) {
+  width: 60%;
+}
+
+.mock-hero-document strong {
+  margin-top: auto;
+  color: #17233d;
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+.mock-hero-star {
+  position: absolute;
+  top: 15px;
+  right: 24px;
+  color: #a9bcff;
+  font-size: 28px;
+}
+
+.mock-hero-orbit {
+  position: absolute;
+  bottom: 12px;
+  left: 15px;
+  color: #9bb1ff;
+  font-size: 25px;
+}
+
+/* =========================================
+   SECTION HEADING
+========================================= */
+
+.mock-section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.mock-section-heading .mock-section-label {
+  margin-bottom: 7px;
+}
+
+.mock-section-heading h2 {
+  margin: 0;
+  color: #17233d;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.mock-section-heading p {
+  margin: 7px 0 0;
+  color: #66748b;
+  font-size: 13px;
+}
+
+.mock-exam-count {
+  padding: 9px 12px;
+  background: #edf2ff;
+  border-radius: 8px;
+  color: #315efb;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  white-space: nowrap;
+}
+
+/* =========================================
+   EXAMINATION CARDS
+========================================= */
+
+.exam-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 18px;
+}
+
+.exam-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 24px;
+  background: #ffffff;
+  border: 1px solid #e8edf5;
+  border-radius: 18px;
+  box-shadow: 0 3px 12px rgba(20, 40, 80, 0.035);
+  transition: transform 0.25s ease, box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.exam-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 14px 30px rgba(20, 40, 80, 0.08);
+  border-color: #d4def4;
+}
+
+.exam-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 23px;
+}
+
+.exam-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  background: #edf2ff;
+  border-radius: 14px;
+  color: #315efb;
+  font-size: 23px;
+  font-weight: 800;
+}
+
+.exam-category {
+  padding: 7px 9px;
+  background: #f1f4f9;
+  border-radius: 7px;
+  color: #718098;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+}
+
+.exam-card h2 {
+  margin: 0 0 10px;
+  color: #17233d;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: -0.4px;
+}
+
+.exam-description {
+  min-height: 78px;
+  margin: 0 0 20px;
+  color: #748198;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+/* Card color variations */
+
+.exam-card.purple .exam-icon {
+  background: #f2edff;
+  color: #8054dc;
+}
+
+.exam-card.green .exam-icon {
+  background: #e9f9f1;
+  color: #159b65;
+}
+
+.exam-card.purple:hover {
+  border-color: #d9cdfa;
+}
+
+.exam-card.green:hover {
+  border-color: #c7ead8;
+}
+
+/* =========================================
+   EXAM DETAILS
+========================================= */
+
+.exam-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 0 0 20px;
+  padding: 16px 12px;
+  background: #f7f9fc;
+  border: 1px solid #edf0f5;
+  border-radius: 12px;
+}
+
+.exam-details > div:last-child {
+  grid-column: 1 / -1;
+  padding-top: 10px;
+  border-top: 1px solid #e7ecf3;
+}
+
+.exam-detail-label {
+  display: block;
+  margin-bottom: 7px;
+  color: #96a1b3;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+}
+
+.exam-details strong {
+  color: #263650;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+/* =========================================
+   EXAM FEATURES
+========================================= */
+
+.exam-features {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.exam-features > div {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  color: #64748b;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.exam-features > div span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  background: #e9f9f1;
+  border-radius: 50%;
+  color: #159b65;
+  font-size: 10px;
+  font-weight: 900;
+}
+
+/* =========================================
+   START EXAM BUTTON
+========================================= */
+
+.start-exam-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 46px;
+  margin-top: auto;
+  padding: 0 16px;
+  background: #315efb;
+  border: none;
+  border-radius: 10px;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.start-exam-btn:hover {
+  background: #2449d8;
+  transform: translateY(-2px);
+  box-shadow: 0 7px 15px rgba(49, 94, 251, 0.2);
+}
+
+.start-exam-btn span {
+  font-size: 18px;
+}
+
+.start-exam-btn:focus-visible {
+  outline: 3px solid rgba(49, 94, 251, 0.3);
+  outline-offset: 3px;
+}
+
+/* =========================================
+   GUIDANCE PANEL
+========================================= */
+
+.mock-guidance {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  padding: 21px 23px;
+  background: linear-gradient(110deg, #edf2ff, #f7f8ff);
+  border: 1px solid #dfe7ff;
+  border-radius: 15px;
+}
+
+.mock-guidance-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 37px;
+  height: 37px;
+  flex-shrink: 0;
+  background: #315efb;
+  border-radius: 11px;
+  color: #ffffff;
+  font-size: 19px;
+}
+
+.mock-guidance strong {
+  display: block;
+  margin: 2px 0 5px;
+  color: #243d78;
+  font-size: 13px;
+}
+
+.mock-guidance p {
+  margin: 0;
+  color: #66748b;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* =========================================
+   EXAM DETAILS MODAL
+========================================= */
+
+.exam-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(10, 20, 41, 0.65);
+  backdrop-filter: blur(5px);
+  animation: mockFadeIn 0.2s ease;
+}
+
+.exam-modal {
+  position: relative;
+  width: 100%;
+  max-width: 490px;
+  padding: 32px;
+  background: #ffffff;
+  border: 1px solid #e8edf5;
+  border-radius: 20px;
+  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.2);
+  animation: mockModalIn 0.25s ease;
+}
+
+.exam-modal-close {
+  position: absolute;
+  top: 17px;
+  right: 17px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  background: #f1f4f9;
+  border: none;
+  border-radius: 9px;
+  color: #52627c;
+  font-size: 23px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.exam-modal-close:hover {
+  background: #e5eaf2;
+}
+
+.exam-modal h2 {
+  margin: 0 35px 10px 0;
+  color: #17233d;
+  font-size: 23px;
+  font-weight: 800;
+}
+
+.exam-modal > p {
+  color: #66748b;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.exam-modal-details {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 23px 0;
+}
+
+.exam-modal-details > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 15px 10px;
+  background: #f6f8fc;
+  border-radius: 10px;
+}
+
+.exam-modal-details span {
+  color: #8b97aa;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.exam-modal-details strong {
+  color: #263650;
+  font-size: 15px;
+}
+
+.exam-modal .exam-modal-note {
+  padding: 12px 14px;
+  background: #f7f9fc;
+  border-left: 3px solid #315efb;
+  border-radius: 5px;
+  color: #66748b;
+  font-size: 11px;
+}
+
+.exam-modal-button {
+  width: 100%;
+  min-height: 45px;
+  margin-top: 10px;
+  background: #315efb;
+  border: none;
+  border-radius: 9px;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.exam-modal-button:hover {
+  background: #2449d8;
+}
+
+.exam-modal-close:focus-visible,
+.exam-modal-button:focus-visible {
+  outline: 3px solid rgba(49, 94, 251, 0.3);
+  outline-offset: 3px;
+}
+
+/* =========================================
+   ANIMATIONS
+========================================= */
+
+@keyframes mockFadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes mockModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 1100px) {
+  .exam-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .exam-card:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 850px) {
+  .mock-hero {
+    padding: 30px;
+  }
+
+  .mock-hero-visual {
+    width: 150px;
+  }
+
+  .mock-hero-content h2 {
+    font-size: 25px;
+  }
+}
+
+@media (max-width: 650px) {
+  .mock-exams-heading h1 {
+    font-size: 26px;
+  }
+
+  .mock-hero {
+    min-height: auto;
+    padding: 27px 23px;
+  }
+
+  .mock-hero-visual {
+    display: none;
+  }
+
+  .mock-hero-content h2 {
+    font-size: 23px;
+  }
+
+  .mock-hero-points {
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .mock-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .exam-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .exam-card:last-child {
+    grid-column: auto;
+  }
+
+  .exam-description {
+    min-height: auto;
+  }
+}
+
+@media (max-width: 420px) {
+  .mock-exams-heading h1 {
+    font-size: 23px;
+  }
+
+  .mock-hero-content h2 {
+    font-size: 21px;
+  }
+
+  .exam-card {
+    padding: 20px;
+  }
+
+  .exam-modal {
+    padding: 25px 20px;
+  }
+
+  .exam-modal-details {
+    gap: 6px;
+  }
+
+  .exam-modal-details > div {
+    padding: 12px 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mock-exams *,
+  .mock-exams *::before,
+  .mock-exams *::after,
+  .exam-modal-overlay,
+  .exam-modal {
+    animation: none !important;
+    transition: none !important;
+  }
+}
