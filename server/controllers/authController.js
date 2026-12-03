@@ -12,10 +12,12 @@ const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
 // Set authentication cookie
 const setTokenCookie = (res, token) => {
+  const isProduction = process.env.NODE_ENV === "production";
+
   res.cookie("token", token, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
+    secure: isProduction,
+    sameSite: isProduction ? "none" : "lax",
     maxAge: 7 * 24 * 60 * 60 * 1000,
   });
 };
@@ -144,116 +146,110 @@ If you did not create this account, you can ignore this email.`,
   }
 };
 
- // Verify student email address
+// Verify student email address
 export const verifyEmail = async (req, res, next) => {
   try {
     // Get the original token from the verification link
-    const { token } = req.params
+    const { token } = req.params;
 
     // Hash the received token
-    const tokenHash = crypto
-      .createHash('sha256')
-      .update(token)
-      .digest('hex')
+    const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
 
     // Find a valid, unexpired verification token
     const verificationRecord = await EmailVerificationToken.findOne({
       tokenHash,
-      expiresAt: { $gt: new Date() }
-    })
+      expiresAt: { $gt: new Date() },
+    });
 
     if (!verificationRecord) {
       return res.status(400).json({
         success: false,
-        message: 'This verification link is invalid or expired.'
-      })
+        message: "This verification link is invalid or expired.",
+      });
     }
 
     // Find the student account
-    const user = await User.findById(verificationRecord.user)
+    const user = await User.findById(verificationRecord.user);
 
     if (!user) {
       return res.status(400).json({
         success: false,
-        message: 'This verification link is invalid or expired.'
-      })
+        message: "This verification link is invalid or expired.",
+      });
     }
 
     // Mark the email address as verified
-    user.emailVerified = true
-    await user.save()
+    user.emailVerified = true;
+    await user.save();
 
     // Delete all verification tokens belonging to this user
     await EmailVerificationToken.deleteMany({
-      user: user._id
-    })
+      user: user._id,
+    });
 
     return res.status(200).json({
       success: true,
-      message: 'Email verified successfully! You can now sign in.'
-    })
-
+      message: "Email verified successfully! You can now sign in.",
+    });
   } catch (error) {
-    next(error)
+    next(error);
   }
-}
+};
 
-
- // Resend student email verification link
+// Resend student email verification link
 export const resendVerificationEmail = async (req, res, next) => {
   try {
-    const normalizedEmail = req.body.email?.trim().toLowerCase()
+    const normalizedEmail = req.body.email?.trim().toLowerCase();
 
     // Use the same response to avoid revealing registered accounts
     const genericMessage =
-      'If your account needs verification, a new verification email will be sent.'
+      "If your account needs verification, a new verification email will be sent.";
 
     // Find the student account
     const user = await User.findOne({
       email: normalizedEmail,
-      role: 'student'
-    })
+      role: "student",
+    });
 
     if (!user || user.emailVerified) {
       return res.status(200).json({
         success: true,
-        message: genericMessage
-      })
+        message: genericMessage,
+      });
     }
 
     // Remove older verification tokens
     await EmailVerificationToken.deleteMany({
-      user: user._id
-    })
+      user: user._id,
+    });
 
     // Generate a new secure token
-    const verificationToken = crypto.randomBytes(32).toString('hex')
+    const verificationToken = crypto.randomBytes(32).toString("hex");
 
     // Hash the token before storing it
     const tokenHash = crypto
-      .createHash('sha256')
+      .createHash("sha256")
       .update(verificationToken)
-      .digest('hex')
+      .digest("hex");
 
     // Store the new token with a 24-hour expiry
     await EmailVerificationToken.create({
       user: user._id,
       tokenHash,
-      expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000)
-    })
+      expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+    });
 
     const clientUrl = (
-      process.env.CLIENT_URL || 'http://localhost:5173'
-    ).replace(/\/$/, '')
+      process.env.CLIENT_URL || "http://localhost:5173"
+    ).replace(/\/$/, "");
 
-    const verificationUrl =
-      `${clientUrl}/verify-email/${verificationToken}`
+    const verificationUrl = `${clientUrl}/verify-email/${verificationToken}`;
 
     // Send the new verification email
     try {
       await sendEmail({
         to: normalizedEmail,
-        subject: 'Verify your CS ExitPrep Email',
+        subject: "Verify your CS ExitPrep Email",
         text: `Please verify your CS ExitPrep email address using this link:
 
 ${verificationUrl}
@@ -271,27 +267,24 @@ This link expires in 24 hours.`,
             </a>
             <p>This link expires in 24 hours.</p>
           </div>
-        `
-      })
+        `,
+      });
     } catch (emailError) {
       await EmailVerificationToken.deleteMany({
-        user: user._id
-      })
+        user: user._id,
+      });
 
-      throw emailError
+      throw emailError;
     }
 
     return res.status(200).json({
       success: true,
-      message: genericMessage
-    })
-
+      message: genericMessage,
+    });
   } catch (error) {
-    next(error)
+    next(error);
   }
-}
-
-
+};
 
 // Student login
 
@@ -312,12 +305,13 @@ export const loginUser = async (req, res, next) => {
     }
 
     // Require email verification for student accounts
-if (user.role === 'student' && !user.emailVerified) {
-  return res.status(403).json({
-    success: false,
-    message: 'Please verify your email address before signing in. Check your inbox for the verification link.'
-  })
-}
+    if (user.role === "student" && !user.emailVerified) {
+      return res.status(403).json({
+        success: false,
+        message:
+          "Please verify your email address before signing in. Check your inbox for the verification link.",
+      });
+    }
 
     // Apply login protection only to admin accounts
     if (user.role === "admin") {
@@ -538,11 +532,13 @@ export const getMe = (req, res) => {
 };
 // Student logout
 export const logoutUser = (req, res) => {
+  const isProduction = process.env.NODE_ENV === "production";
+
   // Remove authentication cookie
   res.clearCookie("token", {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
+    secure: isProduction,
+    sameSite: isProduction ? "none" : "lax",
   });
 
   // Send logout response
