@@ -1,0 +1,210 @@
+
+/* =========================================
+   CS EXITPREP — PREMIUM SESSION LOADER
+========================================= */
+
+.session-loader {
+  min-height: 100vh;
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 30px 20px;
+  background:
+    radial-gradient(circle at 50% 40%, rgba(49, 46, 129, 0.28), transparent 38%),
+    linear-gradient(135deg, #070b18, #101a35 55%, #080d1c);
+  color: #f8fafc;
+  font-family: inherit;
+}
+
+.session-loader-glow {
+  position: absolute;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  filter: blur(100px);
+  opacity: 0.2;
+  pointer-events: none;
+  animation: sessionGlow 6s ease-in-out infinite alternate;
+}
+
+.session-glow-one {
+  background: #6366f1;
+  top: 10%;
+  left: 10%;
+}
+
+.session-glow-two {
+  background: #06b6d4;
+  bottom: 10%;
+  right: 10%;
+  animation-delay: 2s;
+}
+
+.session-loader-content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 450px;
+  text-align: center;
+  animation: sessionEnter 0.8s ease-out;
+}
+
+.session-logo-wrapper {
+  position: relative;
+  width: 145px;
+  height: 145px;
+  margin: 0 auto 25px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.session-logo-ring {
+  position: absolute;
+  inset: 0;
+  border: 2px solid rgba(99, 102, 241, 0.2);
+  border-top-color: #818cf8;
+  border-right-color: #06b6d4;
+  border-radius: 50%;
+  animation: sessionSpin 3s linear infinite;
+}
+
+.session-loader-logo {
+  width: 105px;
+  height: 105px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 20px rgba(99, 102, 241, 0.35));
+}
+
+.session-loader-content h1 {
+  margin: 0 0 24px;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  color: #ffffff;
+}
+
+.session-loader-content h1 span {
+  color: #818cf8;
+}
+
+.session-loader-title {
+  font-size: 17px;
+  font-weight: 700;
+  margin: 0 0 10px;
+  color: #e2e8f0;
+}
+
+.session-loader-description {
+  font-size: 13px;
+  line-height: 1.7;
+  color: #94a3b8;
+  margin: 0 0 30px;
+}
+
+.session-loading-track {
+  width: 220px;
+  height: 4px;
+  margin: 0 auto 17px;
+  background: rgba(148, 163, 184, 0.15);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.session-loading-progress {
+  width: 40%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #6366f1, #22d3ee);
+  animation: sessionProgress 1.8s ease-in-out infinite;
+}
+
+.session-loader-status {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  color: #818cf8;
+}
+
+.session-loader-footer {
+  position: absolute;
+  bottom: 25px;
+  left: 15px;
+  right: 15px;
+  text-align: center;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: #64748b;
+}
+
+@keyframes sessionSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes sessionProgress {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(350%);
+  }
+}
+
+@keyframes sessionGlow {
+  from {
+    transform: scale(0.9);
+    opacity: 0.12;
+  }
+  to {
+    transform: scale(1.15);
+    opacity: 0.25;
+  }
+}
+
+@keyframes sessionEnter {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 480px) {
+  .session-logo-wrapper {
+    width: 125px;
+    height: 125px;
+  }
+
+  .session-loader-logo {
+    width: 90px;
+    height: 90px;
+  }
+
+  .session-loader-content h1 {
+    font-size: 26px;
+  }
+
+  .session-loader-title {
+    font-size: 15px;
+  }
+
+  .session-loader-footer {
+    font-size: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .session-loader *,
+  .session-loader *::before,
+  .session-loader *::after {
+    animation: none !important;
+  }
+}

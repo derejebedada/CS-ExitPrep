@@ -46,59 +46,59 @@ function Login() {
   const passwordStrength = getPasswordStrength(password);
 
   // Handle Google Sign-In
-const handleGoogleSuccess = async (credentialResponse) => {
-  setError("");
-  setLoading(true);
+  const handleGoogleSuccess = async (credentialResponse) => {
+    setError("");
+    setLoading(true);
 
-  try {
-    if (!credentialResponse.credential) {
-      throw new Error("Google did not provide a valid credential.");
+    try {
+      if (!credentialResponse.credential) {
+        throw new Error("Google did not provide a valid credential.");
+      }
+
+      await googleLogin(credentialResponse.credential);
+    } catch (error) {
+      setError(error.message || "Google login failed. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+
+    setError("");
+
+    if (!isLogin && password !== confirmPassword) {
+      setError("Passwords do not match. Please try again.");
+      return;
     }
 
-    await googleLogin(credentialResponse.credential);
-  } catch (error) {
-    setError(error.message || "Google login failed. Please try again.");
-  } finally {
-    setLoading(false);
-  }
-};
-
-const handleSubmit = async (event) => {
-  event.preventDefault();
-
-  setError("");
-
-  if (!isLogin && password !== confirmPassword) {
-    setError("Passwords do not match. Please try again.");
-    return;
-  }
-
-  if (!isLogin && !/^[a-z0-9._%+-]+@gmail\.com$/i.test(email.trim())) {
-    setError(
-      "Please register using a valid Gmail address ending in @gmail.com.",
-    );
-    return;
-  }
-
-  setLoading(true);
-
-  try {
-    if (isLogin) {
-      await login(email, password);
-    } else {
-      const response = await register(fullName, email, password);
-
-      setRegistrationMessage(response.message);
-      setMode("login");
-      setPassword("");
-      setConfirmPassword("");
+    if (!isLogin && !/^[a-z0-9._%+-]+@gmail\.com$/i.test(email.trim())) {
+      setError(
+        "Please register using a valid Gmail address ending in @gmail.com.",
+      );
+      return;
     }
-  } catch (error) {
-    setError(error.message);
-  } finally {
-    setLoading(false);
-  }
-};
+
+    setLoading(true);
+
+    try {
+      if (isLogin) {
+        await login(email, password);
+      } else {
+        const response = await register(fullName, email, password);
+
+        setRegistrationMessage(response.message);
+        setMode("login");
+        setPassword("");
+        setConfirmPassword("");
+      }
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleForgotPassword = async (event) => {
     event.preventDefault();
@@ -152,11 +152,9 @@ const handleSubmit = async (event) => {
           <div className="login-brand">
             <img
               src="/CSexitprep.png"
-              alt="CS ExitPrep"
+              alt="CS ExitPrep Logo"
               className="login-logo"
             />
-            <h1>CS ExitPrep</h1>
-            <span>YOUR PATH TO EXAM SUCCESS</span>
           </div>
 
           <div className="login-heading">
@@ -202,12 +200,9 @@ const handleSubmit = async (event) => {
           <div className="login-brand">
             <img
               src="/CSexitprep.png"
-              alt="CS ExitPrep"
+              alt="CS ExitPrep Logo"
               className="login-logo"
             />
-
-            <h1>CS ExitPrep</h1>
-            <span>YOUR PATH TO EXAM SUCCESS</span>
           </div>
 
           <div className="login-heading">

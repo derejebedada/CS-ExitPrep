@@ -1,218 +1,389 @@
-
-import { useEffect, useMemo, useState } from 'react'
-import './QuestionBank.css'
+import { useEffect, useMemo, useState } from "react";
+import "./QuestionBank.css";
 
 import {
+  getCurriculum,
   getPublishedQuestions,
-  submitQuestionAnswer
-} from '../services/api'
+  submitQuestionAnswer,
+} from "../services/api";
+
+const getId = (value) => {
+  if (!value) return "";
+  if (typeof value === "object") return String(value._id || value.id || "");
+  return String(value);
+};
+
+const getName = (value, fallback = "") => {
+  if (!value) return fallback;
+  if (typeof value === "string") return value;
+  return value.name || value.title || value.subject || value.topic || fallback;
+};
+
+const getReferenceName = (question, field, fallback) => {
+  return getName(question[field], fallback);
+};
 
 function QuestionBank() {
-  // ==========================================
-  // 1. STATE MANAGEMENT
-  // ==========================================
+  const [questions, setQuestions] = useState([]);
+  const [curriculum, setCurriculum] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
 
-  const [questions, setQuestions] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+  const [selectedTheme, setSelectedTheme] = useState(null);
+  const [selectedSubject, setSelectedSubject] = useState(null);
+  const [selectedTopic, setSelectedTopic] = useState(null);
 
-  const [search, setSearch] = useState('')
-  const [selectedSubject, setSelectedSubject] = useState('All Subjects')
-  const [selectedDifficulty, setSelectedDifficulty] = useState('All Levels')
+  const [search, setSearch] = useState("");
+  const [selectedDifficulty, setSelectedDifficulty] = useState("All Levels");
 
-  const [reloadKey, setReloadKey] = useState(0)
-
-  // Practice modal state
-  const [selectedQuestion, setSelectedQuestion] = useState(null)
-  const [selectedAnswer, setSelectedAnswer] = useState(null)
-  const [answerResult, setAnswerResult] = useState(null)
-  const [submitting, setSubmitting] = useState(false)
-  const [submitError, setSubmitError] = useState('')
-
-  // ==========================================
-  // 2. FETCH PUBLISHED QUESTIONS
-  // ==========================================
+  const [selectedQuestion, setSelectedQuestion] = useState(null);
+  const [selectedAnswer, setSelectedAnswer] = useState(null);
+  const [answerResult, setAnswerResult] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
   useEffect(() => {
-    let isMounted = true
+    let isMounted = true;
 
-    const loadQuestions = async () => {
+    const loadData = async () => {
       try {
-        setLoading(true)
-        setError('')
+        setLoading(true);
+        setError("");
 
-        const data = await getPublishedQuestions()
+        const [questionData, curriculumData] = await Promise.all([
+          getPublishedQuestions(),
+          getCurriculum(),
+        ]);
 
-        if (!isMounted) return
+        if (!isMounted) return;
 
         setQuestions(
-          Array.isArray(data.questions) ? data.questions : []
-        )
-      } catch (error) {
-        if (!isMounted) return
+          Array.isArray(questionData.questions) ? questionData.questions : [],
+        );
 
-        setError(error.message || 'Unable to load questions.')
-        setQuestions([])
+        setCurriculum(
+          Array.isArray(curriculumData.curriculum)
+            ? curriculumData.curriculum
+            : [],
+        );
+      } catch (err) {
+        if (!isMounted) return;
+        setError(err.message || "Unable to load the question bank.");
       } finally {
-        if (isMounted) {
-          setLoading(false)
-        }
+        if (isMounted) setLoading(false);
       }
-    }
+    };
 
-    loadQuestions()
+    loadData();
 
     return () => {
-      isMounted = false
-    }
-  }, [reloadKey])
+      isMounted = false;
+    };
+  }, [reloadKey]);
 
-  // ==========================================
-  // 3. GET AVAILABLE SUBJECTS
-  // ==========================================
+  // Look up themes by their MongoDB IDs.
+  const themeLookup = useMemo(() => {
+    const lookup = new Map();
 
-  const subjects = useMemo(() => {
-    return [
-      ...new Set(
-        questions.map((question) => question.subject).filter(Boolean)
-      )
-    ]
-  }, [questions])
+    curriculum.forEach((theme) => {
+      const themeId = getId(theme);
+      const themeName = getName(theme);
 
-  // ==========================================
-  // 4. SEARCH AND FILTER QUESTIONS
-  // ==========================================
+      if (themeId) lookup.set(`id:${themeId}`, theme);
+      if (themeName) {
+        lookup.set(`name:${themeName.toLowerCase()}`, theme);
+      }
+    });
 
-  const filteredQuestions = useMemo(() => {
-    return questions.filter((question) => {
-      const searchText = search.toLowerCase()
+    return lookup;
+  }, [curriculum]);
 
-      const questionText = question.questionText || ''
-      const subject = question.subject || ''
-      const topic = question.topic || ''
+  // Look up courses and their parent themes.
+  const subjectLookup = useMemo(() => {
+    const lookup = new Map();
 
-      const difficulty = (question.difficulty || 'medium').toLowerCase()
+    curriculum.forEach((theme) => {
+      (theme.subjects || []).forEach((subject) => {
+        const entry = { theme, subject };
+
+        const subjectId = getId(subject);
+        const subjectName = getName(subject);
+
+        if (subjectId) lookup.set(`id:${subjectId}`, entry);
+
+        if (subjectName) {
+          lookup.set(`name:${subjectName.toLowerCase()}`, entry);
+        }
+      });
+    });
+
+    return lookup;
+  }, [curriculum]);
+
+  // Organize questions into Theme → Course → Topic.
+  const hierarchy = useMemo(() => {
+    const themes = new Map();
+
+    questions.forEach((question) => {
+      const subjectRefId = getId(question.subjectRef);
+
+      const subjectEntry =
+        (subjectRefId && subjectLookup.get(`id:${subjectRefId}`)) ||
+        subjectLookup.get(
+          `name:${String(question.subject || "").toLowerCase()}`,
+        );
+
+      // Resolve the real course name instead of displaying its ID.
+
+      // Resolve the actual course name from the curriculum.
+      const subjectName =
+        getName(subjectEntry?.subject) ||
+        (typeof question.subjectRef === "object"
+          ? getName(question.subjectRef)
+          : "") ||
+        question.subject ||
+        "Unassigned course";
+
+      // Resolve the actual theme name from the curriculum.
+      const themeRefId = getId(question.themeRef);
+
+      const themeEntry =
+        (themeRefId && themeLookup.get(`id:${themeRefId}`)) ||
+        subjectEntry?.theme;
+
+      const themeName =
+        getName(themeEntry) ||
+        (typeof question.themeRef === "object"
+          ? getName(question.themeRef)
+          : "") ||
+        question.theme ||
+        "Other questions";
+
+      const themeId = getId(themeEntry) || themeRefId || `theme:${themeName}`;
+
+      const subjectId =
+        subjectRefId ||
+        getId(subjectEntry?.subject) ||
+        `subject:${subjectName}`;
+
+      // Resolve the actual topic name.
+      const topicRefId = getId(question.topicRef);
+
+      const curriculumSubject = subjectEntry?.subject;
+
+      const matchedTopic = (curriculumSubject?.topics || []).find(
+        (topic) =>
+          getId(topic) === topicRefId ||
+          (question.topic &&
+            getName(topic).toLowerCase() ===
+              String(question.topic).toLowerCase()),
+      );
+
+      const topicName =
+        getName(matchedTopic) ||
+        (typeof question.topicRef === "object"
+          ? getName(question.topicRef)
+          : "") ||
+        question.topic ||
+        "General questions";
+
+      const topicId = topicRefId || getId(matchedTopic) || `topic:${topicName}`;
+
+      if (!themes.has(themeId)) {
+        themes.set(themeId, {
+          id: themeId,
+          name: themeName,
+          subjects: new Map(),
+        });
+      }
+
+      const theme = themes.get(themeId);
+
+      if (!theme.subjects.has(subjectId)) {
+        theme.subjects.set(subjectId, {
+          id: subjectId,
+          name: subjectName,
+          topics: new Map(),
+        });
+      }
+
+      const subject = theme.subjects.get(subjectId);
+
+      if (!subject.topics.has(topicId)) {
+        subject.topics.set(topicId, {
+          id: topicId,
+          name: topicName,
+          questions: [],
+        });
+      }
+
+      subject.topics.get(topicId).questions.push(question);
+    });
+
+    return Array.from(themes.values()).map((theme) => ({
+      ...theme,
+      subjects: Array.from(theme.subjects.values()).map((subject) => ({
+        ...subject,
+        topics: Array.from(subject.topics.values()),
+      })),
+    }));
+  }, [questions, subjectLookup, themeLookup]);
+
+  const currentTheme = hierarchy.find((theme) => theme.id === selectedTheme);
+
+  const currentSubject = currentTheme?.subjects.find(
+    (subject) => subject.id === selectedSubject,
+  );
+
+  const currentTopic = currentSubject?.topics.find(
+    (topic) => topic.id === selectedTopic,
+  );
+
+  const visibleQuestions = useMemo(() => {
+    if (!currentTopic) return [];
+
+    return currentTopic.questions.filter((question) => {
+      const difficulty = (question.difficulty || "medium").toLowerCase();
+      const searchText = search.trim().toLowerCase();
 
       const matchesSearch =
-        questionText.toLowerCase().includes(searchText) ||
-        subject.toLowerCase().includes(searchText) ||
-        topic.toLowerCase().includes(searchText)
-
-      const matchesSubject =
-        selectedSubject === 'All Subjects' ||
-        subject === selectedSubject
+        !searchText ||
+        (question.questionText || "").toLowerCase().includes(searchText) ||
+        (question.subject || "").toLowerCase().includes(searchText) ||
+        (question.topic || "").toLowerCase().includes(searchText);
 
       const matchesDifficulty =
-        selectedDifficulty === 'All Levels' ||
-        difficulty === selectedDifficulty.toLowerCase()
+        selectedDifficulty === "All Levels" ||
+        difficulty === selectedDifficulty.toLowerCase();
 
-      return (
-        matchesSearch &&
-        matchesSubject &&
-        matchesDifficulty
-      )
-    })
-  }, [questions, search, selectedSubject, selectedDifficulty])
+      return matchesSearch && matchesDifficulty;
+    });
+  }, [currentTopic, search, selectedDifficulty]);
 
-  // ==========================================
-  // 5. QUESTION STATISTICS
-  // ==========================================
+  const totalTopics = hierarchy.reduce(
+    (total, theme) =>
+      total +
+      theme.subjects.reduce(
+        (subjectTotal, subject) => subjectTotal + subject.topics.length,
+        0,
+      ),
+    0,
+  );
 
-  const easyCount = questions.filter(
-    (question) => question.difficulty === 'easy'
-  ).length
+  const totalSubjects = hierarchy.reduce(
+    (total, theme) => total + theme.subjects.length,
+    0,
+  );
 
-  const mediumCount = questions.filter(
-    (question) => question.difficulty === 'medium'
-  ).length
+  // Calculate statistics based on the student's current location.
+const statsQuestions = selectedTopic
+  ? currentTopic?.questions || []
+  : selectedSubject
+    ? currentSubject?.topics.flatMap((topic) => topic.questions) || []
+    : selectedTheme
+      ? currentTheme?.subjects.flatMap((subject) =>
+          subject.topics.flatMap((topic) => topic.questions),
+        ) || []
+      : questions;
 
-  const hardCount = questions.filter(
-    (question) => question.difficulty === 'hard'
-  ).length
+const easyCount = statsQuestions.filter(
+  (question) => question.difficulty?.toLowerCase() === "easy",
+).length;
 
-  // ==========================================
-  // 6. CLEAR FILTERS
-  // ==========================================
+const mediumCount = statsQuestions.filter(
+  (question) => question.difficulty?.toLowerCase() === "medium",
+).length;
 
-  const clearFilters = () => {
-    setSearch('')
-    setSelectedSubject('All Subjects')
-    setSelectedDifficulty('All Levels')
-  }
+const hardCount = statsQuestions.filter(
+  (question) => question.difficulty?.toLowerCase() === "hard",
+).length;
 
-  // ==========================================
-  // 7. RETRY LOADING QUESTIONS
-  // ==========================================
+  const resetNavigation = () => {
+    setSelectedTheme(null);
+    setSelectedSubject(null);
+    setSelectedTopic(null);
+    setSearch("");
+    setSelectedDifficulty("All Levels");
+  };
+
+  const openTheme = (themeId) => {
+    setSelectedTheme(themeId);
+    setSelectedSubject(null);
+    setSelectedTopic(null);
+    setSearch("");
+    setSelectedDifficulty("All Levels");
+  };
+
+  const openSubject = (subjectId) => {
+    setSelectedSubject(subjectId);
+    setSelectedTopic(null);
+    setSearch("");
+    setSelectedDifficulty("All Levels");
+  };
+
+  const openTopic = (topicId) => {
+    setSelectedTopic(topicId);
+    setSearch("");
+    setSelectedDifficulty("All Levels");
+  };
 
   const handleRetry = () => {
-    setReloadKey((previous) => previous + 1)
-  }
-
-  // ==========================================
-  // 8. OPEN PRACTICE QUESTION
-  // ==========================================
+    setReloadKey((previous) => previous + 1);
+  };
 
   const handleOpenQuestion = (question) => {
-    setSelectedQuestion(question)
-    setSelectedAnswer(null)
-    setAnswerResult(null)
-    setSubmitError('')
-  }
-
-  // ==========================================
-  // 9. CLOSE PRACTICE MODAL
-  // ==========================================
+    setSelectedQuestion(question);
+    setSelectedAnswer(null);
+    setAnswerResult(null);
+    setSubmitError("");
+  };
 
   const handleCloseQuestion = () => {
-    if (submitting) return
+    if (submitting) return;
 
-    setSelectedQuestion(null)
-    setSelectedAnswer(null)
-    setAnswerResult(null)
-    setSubmitError('')
-  }
-
-  // ==========================================
-  // 10. SUBMIT STUDENT ANSWER
-  // ==========================================
+    setSelectedQuestion(null);
+    setSelectedAnswer(null);
+    setAnswerResult(null);
+    setSubmitError("");
+  };
 
   const handleSubmitAnswer = async () => {
     if (!selectedQuestion || selectedAnswer === null) {
-      setSubmitError('Please select an answer first.')
-      return
+      setSubmitError("Please select an answer first.");
+      return;
     }
 
-    if (answerResult || submitting) {
-      return
-    }
+    if (answerResult || submitting) return;
 
     try {
-      setSubmitting(true)
-      setSubmitError('')
+      setSubmitting(true);
+      setSubmitError("");
 
       const data = await submitQuestionAnswer(
         selectedQuestion._id,
-        selectedAnswer
-      )
+        selectedAnswer,
+      );
 
-      setAnswerResult(data)
-    } catch (error) {
-      setSubmitError(
-        error.message || 'Unable to submit your answer.'
-      )
+      setAnswerResult(data);
+    } catch (err) {
+      setSubmitError(err.message || "Unable to submit your answer.");
     } finally {
-      setSubmitting(false)
+      setSubmitting(false);
     }
-  }
+  };
 
-  // ==========================================
-  // 11. RENDER USER INTERFACE
-  // ==========================================
+  const pageTitle = selectedTopic
+    ? currentTopic?.name
+    : selectedSubject
+      ? currentSubject?.name
+      : selectedTheme
+        ? currentTheme?.name
+        : "Explore the curriculum";
 
   return (
     <section className="question-bank">
-
-      {/* HERO SECTION */}
+      {/* HERO */}
       <div className="qb-hero">
         <div className="qb-hero-content">
           <span className="qb-eyebrow">
@@ -221,31 +392,35 @@ function QuestionBank() {
           </span>
 
           <h1>
-            Practice smarter.
+            Learn by topic.
             <br />
-            <span>Become exam ready.</span>
+            <span>Practice with purpose.</span>
           </h1>
 
           <p>
-            Explore Computer Science questions, challenge your understanding,
-            and strengthen your knowledge one question at a time.
+            Explore your Computer Science curriculum step by step. Choose a
+            theme, open a course, study a topic, and practice the questions
+            prepared for it.
           </p>
 
           <div className="qb-hero-bottom">
             <div className="qb-hero-stat">
-              <strong>
-                {questions.length.toString().padStart(2, '0')}
-              </strong>
+              <strong>{questions.length.toString().padStart(2, "0")}</strong>
               <span>AVAILABLE QUESTIONS</span>
             </div>
 
             <div className="qb-hero-divider" />
 
             <div className="qb-hero-stat">
-              <strong>
-                {subjects.length.toString().padStart(2, '0')}
-              </strong>
-              <span>SUBJECT AREAS</span>
+              <strong>{totalSubjects.toString().padStart(2, "0")}</strong>
+              <span>COURSES</span>
+            </div>
+
+            <div className="qb-hero-divider" />
+
+            <div className="qb-hero-stat">
+              <strong>{totalTopics.toString().padStart(2, "0")}</strong>
+              <span>TOPICS</span>
             </div>
           </div>
         </div>
@@ -259,11 +434,9 @@ function QuestionBank() {
               <span>CS</span>
               <span>EXITPREP</span>
             </div>
-
             <div className="qb-document-line long" />
             <div className="qb-document-line" />
             <div className="qb-document-line short" />
-
             <div className="qb-document-question">Q?</div>
           </div>
 
@@ -275,18 +448,26 @@ function QuestionBank() {
       {/* PAGE HEADING */}
       <div className="qb-section-heading">
         <div>
-          <span className="qb-section-label">QUESTION COLLECTION</span>
-          <h2>Explore questions</h2>
-          <p>Find questions that match your learning goals.</p>
+          <span className="qb-section-label">YOUR LEARNING PATH</span>
+          <h2>{pageTitle}</h2>
+          <p>
+            {selectedTopic
+              ? "Practice the questions belonging to this topic."
+              : selectedSubject
+                ? "Choose a topic to see its practice questions."
+                : selectedTheme
+                  ? "Choose a course to continue learning."
+                  : "Start with a theme and move through the curriculum."}
+          </p>
         </div>
 
         <div className="qb-result-count">
-          <strong>{filteredQuestions.length}</strong>
-          <span>RESULTS</span>
+          <strong>{statsQuestions.length}</strong>
+          <span>TOTAL QUESTIONS</span>
         </div>
       </div>
 
-      {/* QUESTION STATISTICS */}
+      {/* STATISTICS */}
       <div className="qb-stats-grid">
         <div className="qb-stat-card">
           <div className="qb-stat-icon qb-stat-blue">▤</div>
@@ -321,183 +502,307 @@ function QuestionBank() {
         </div>
       </div>
 
-      {/* SEARCH AND FILTERS */}
-      <div className="qb-filter-panel">
-        <div className="qb-filter-heading">
-          <div>
-            <h3>Find your next challenge</h3>
-            <p>Search and filter the question collection.</p>
-          </div>
+      {/* BREADCRUMB NAVIGATION */}
+      <div className="qb-breadcrumb">
+        <button type="button" onClick={resetNavigation}>
+          All themes
+        </button>
 
-          <button
-            type="button"
-            className="qb-clear-button"
-            onClick={clearFilters}
-          >
-            Reset filters
-          </button>
-        </div>
-
-        <div className="qb-filter-controls">
-          <div className="qb-search-box">
-            <svg
-              viewBox="0 0 24 24"
-              width="20"
-              height="20"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              aria-hidden="true"
+        {currentTheme && (
+          <>
+            <span>›</span>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedSubject(null);
+                setSelectedTopic(null);
+              }}
             >
-              <circle cx="11" cy="11" r="7" />
-              <path d="m20 20-4-4" />
-            </svg>
-
-            <input
-              type="search"
-              placeholder="Search questions, subjects, or topics..."
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              aria-label="Search questions"
-            />
-          </div>
-
-          <select
-            value={selectedSubject}
-            onChange={(event) => setSelectedSubject(event.target.value)}
-            aria-label="Filter by subject"
-          >
-            <option value="All Subjects">All Subjects</option>
-
-            {subjects.map((subject) => (
-              <option key={subject} value={subject}>
-                {subject}
-              </option>
-            ))}
-          </select>
-
-          <select
-            value={selectedDifficulty}
-            onChange={(event) => setSelectedDifficulty(event.target.value)}
-            aria-label="Filter by difficulty"
-          >
-            <option value="All Levels">All Levels</option>
-            <option value="Easy">Easy</option>
-            <option value="Medium">Medium</option>
-            <option value="Hard">Hard</option>
-          </select>
-        </div>
-      </div>
-
-      {/* QUESTIONS LIST */}
-      <div className="qb-list-heading">
-        <h3>Available questions</h3>
-        <span>{filteredQuestions.length} questions found</span>
-      </div>
-
-      <div className="qb-questions-list">
-
-        {loading ? (
-          <div className="qb-empty-state">
-            <h3>Loading questions...</h3>
-            <p>Please wait while we retrieve questions.</p>
-          </div>
-
-        ) : error ? (
-          <div className="qb-empty-state">
-            <h3>Unable to load questions</h3>
-            <p>{error}</p>
-
-            <button type="button" onClick={handleRetry}>
-              Try again
+              {currentTheme.name}
             </button>
-          </div>
+          </>
+        )}
 
-        ) : filteredQuestions.length > 0 ? (
+        {currentSubject && (
+          <>
+            <span>›</span>
+            <button type="button" onClick={() => setSelectedTopic(null)}>
+              {currentSubject.name}
+            </button>
+          </>
+        )}
 
-          filteredQuestions.map((question, index) => {
-            const difficulty = (
-              question.difficulty || 'medium'
-            ).toLowerCase()
-
-            return (
-              <article
-                className="qb-question-card"
-                key={question._id}
-                onClick={() => handleOpenQuestion(question)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault()
-                    handleOpenQuestion(question)
-                  }
-                }}
-              >
-                <div className="qb-question-number">
-                  {(index + 1).toString().padStart(2, '0')}
-                </div>
-
-                <div className="qb-question-content">
-                  <div className="qb-question-meta">
-                    <span className="qb-subject-tag">
-                      {question.subject}
-                    </span>
-
-                    <span
-                      className={`qb-difficulty qb-${difficulty}`}
-                    >
-                      {difficulty.charAt(0).toUpperCase() +
-                        difficulty.slice(1)}
-                    </span>
-                  </div>
-
-                  <h3>{question.questionText}</h3>
-
-                  <span className="qb-question-type">
-                    {question.topic || 'General'}
-                  </span>
-                </div>
-
-                <div className="qb-question-action">
-                  ↗
-                </div>
-              </article>
-            )
-          })
-
-        ) : (
-          <div className="qb-empty-state">
-            <div className="qb-empty-icon">⌕</div>
-
-            <h3>
-              {questions.length === 0
-                ? 'No published questions yet'
-                : 'No matching questions'}
-            </h3>
-
-            <p>
-              {questions.length === 0
-                ? 'Questions published by your administrator will appear here.'
-                : "We couldn't find questions matching your current filters."}
-            </p>
-
-            {questions.length > 0 && (
-              <button type="button" onClick={clearFilters}>
-                Clear all filters
-              </button>
-            )}
-          </div>
+        {currentTopic && (
+          <>
+            <span>›</span>
+            <strong>{currentTopic.name}</strong>
+          </>
         )}
       </div>
 
-      {/* PRACTICE QUESTION MODAL */}
+      {/* LOADING AND ERROR STATES */}
+      {loading ? (
+        <div className="qb-empty-state">
+          <h3>Loading your question bank...</h3>
+          <p>Please wait while we load the curriculum and questions.</p>
+        </div>
+      ) : error ? (
+        <div className="qb-empty-state">
+          <h3>Unable to load the question bank</h3>
+          <p>{error}</p>
+          <button type="button" onClick={handleRetry}>
+            Try again
+          </button>
+        </div>
+      ) : questions.length === 0 ? (
+        <div className="qb-empty-state">
+          <div className="qb-empty-icon">⌕</div>
+          <h3>No published questions yet</h3>
+          <p>Questions published by your administrator will appear here.</p>
+        </div>
+      ) : (
+        <>
+          {/* THEMES */}
+          {!selectedTheme && (
+            <div className="qb-hierarchy-section">
+              <div className="qb-list-heading">
+                <h3>Choose a theme</h3>
+                <span>{hierarchy.length} themes</span>
+              </div>
+
+              <div className="qb-hierarchy-grid">
+                {hierarchy.map((theme, index) => {
+                  const subjectCount = theme.subjects.length;
+                  const questionCount = theme.subjects.reduce(
+                    (total, subject) =>
+                      total +
+                      subject.topics.reduce(
+                        (topicTotal, topic) =>
+                          topicTotal + topic.questions.length,
+                        0,
+                      ),
+                    0,
+                  );
+
+                  return (
+                    <button
+                      type="button"
+                      className="qb-hierarchy-card qb-theme-card"
+                      key={theme.id}
+                      onClick={() => openTheme(theme.id)}
+                    >
+                      <span className="qb-hierarchy-number">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <span className="qb-hierarchy-icon">▦</span>
+                      <span className="qb-hierarchy-card-title">
+                        {theme.name}
+                      </span>
+                      <span className="qb-hierarchy-card-meta">
+                        {subjectCount} courses · {questionCount} questions
+                      </span>
+                      <span className="qb-hierarchy-arrow">→</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* COURSES */}
+          {selectedTheme && !selectedSubject && currentTheme && (
+            <div className="qb-hierarchy-section">
+              <div className="qb-list-heading">
+                <h3>Courses in {currentTheme.name}</h3>
+                <span>{currentTheme.subjects.length} courses</span>
+              </div>
+
+              <div className="qb-hierarchy-grid">
+                {currentTheme.subjects.map((subject, index) => {
+                  const questionCount = subject.topics.reduce(
+                    (total, topic) => total + topic.questions.length,
+                    0,
+                  );
+
+                  return (
+                    <button
+                      type="button"
+                      className="qb-hierarchy-card"
+                      key={subject.id}
+                      onClick={() => openSubject(subject.id)}
+                    >
+                      <span className="qb-hierarchy-number">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <span className="qb-hierarchy-icon">▤</span>
+                      <span className="qb-hierarchy-card-title">
+                        {subject.name}
+                      </span>
+                      <span className="qb-hierarchy-card-meta">
+                        {subject.topics.length} topics · {questionCount}{" "}
+                        questions
+                      </span>
+                      <span className="qb-hierarchy-arrow">→</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* TOPICS */}
+          {selectedSubject && !selectedTopic && currentSubject && (
+            <div className="qb-hierarchy-section">
+              <div className="qb-list-heading">
+                <h3>Topics in {currentSubject.name}</h3>
+                <span>{currentSubject.topics.length} topics</span>
+              </div>
+
+              <div className="qb-topic-list">
+                {currentSubject.topics.map((topic, index) => (
+                  <button
+                    type="button"
+                    className="qb-topic-card"
+                    key={topic.id}
+                    onClick={() => openTopic(topic.id)}
+                  >
+                    <span className="qb-topic-number">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+
+                    <span className="qb-topic-info">
+                      <strong>{topic.name}</strong>
+                      <small>{topic.questions.length} practice questions</small>
+                    </span>
+
+                    <span className="qb-topic-action">View questions →</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* QUESTIONS */}
+          {selectedTopic && currentTopic && (
+            <div className="qb-hierarchy-section">
+              <div className="qb-filter-panel">
+                <div className="qb-filter-heading">
+                  <div>
+                    <h3>Practice this topic</h3>
+                    <p>Search questions or filter them by difficulty.</p>
+                  </div>
+
+                  <button
+                    type="button"
+                    className="qb-clear-button"
+                    onClick={() => {
+                      setSearch("");
+                      setSelectedDifficulty("All Levels");
+                    }}
+                  >
+                    Reset filters
+                  </button>
+                </div>
+
+                <div className="qb-filter-controls">
+                  <div className="qb-search-box">
+                    <input
+                      type="search"
+                      placeholder="Search questions..."
+                      value={search}
+                      onChange={(event) => setSearch(event.target.value)}
+                      aria-label="Search questions"
+                    />
+                  </div>
+
+                  <select
+                    value={selectedDifficulty}
+                    onChange={(event) =>
+                      setSelectedDifficulty(event.target.value)
+                    }
+                    aria-label="Filter by difficulty"
+                  >
+                    <option value="All Levels">All difficulty levels</option>
+                    <option value="Easy">Easy</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Hard">Hard</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="qb-list-heading">
+                <h3>Questions</h3>
+                <span>{visibleQuestions.length} questions found</span>
+              </div>
+
+              <div className="qb-questions-list">
+                {visibleQuestions.length > 0 ? (
+                  visibleQuestions.map((question, index) => {
+                    const difficulty = (
+                      question.difficulty || "medium"
+                    ).toLowerCase();
+
+                    return (
+                      <button
+                        type="button"
+                        className="qb-question-card qb-question-card-button"
+                        key={question._id}
+                        onClick={() => handleOpenQuestion(question)}
+                      >
+                        <span className="qb-question-number">
+                          {String(index + 1).padStart(2, "0")}
+                        </span>
+
+                        <span className="qb-question-content">
+                          <span className="qb-question-meta">
+                            <span className="qb-subject-tag">
+                              {currentSubject.name}
+                            </span>
+
+                            <span className={`qb-difficulty qb-${difficulty}`}>
+                              {difficulty.charAt(0).toUpperCase() +
+                                difficulty.slice(1)}
+                            </span>
+                          </span>
+
+                          <strong>{question.questionText}</strong>
+                          <small className="qb-question-type">
+                            {currentTopic.name}
+                          </small>
+                        </span>
+
+                        <span className="qb-question-action">↗</span>
+                      </button>
+                    );
+                  })
+                ) : (
+                  <div className="qb-empty-state">
+                    <div className="qb-empty-icon">⌕</div>
+                    <h3>No questions found</h3>
+                    <p>
+                      There are no questions matching these filters in this
+                      topic.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearch("");
+                        setSelectedDifficulty("All Levels");
+                      }}
+                    >
+                      Clear filters
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </>
+      )}
+
+      {/* PRACTICE MODAL */}
       {selectedQuestion && (
-        <div
-          className="qb-practice-overlay"
-          onClick={handleCloseQuestion}
-        >
+        <div className="qb-practice-overlay" onClick={handleCloseQuestion}>
           <div
             className="qb-practice-modal"
             role="dialog"
@@ -507,12 +812,8 @@ function QuestionBank() {
           >
             <div className="qb-practice-header">
               <div>
-                <span className="qb-section-label">
-                  QUESTION PRACTICE
-                </span>
-                <h2 id="qb-practice-title">
-                  Test your understanding
-                </h2>
+                <span className="qb-section-label">QUESTION PRACTICE</span>
+                <h2 id="qb-practice-title">Test your understanding</h2>
               </div>
 
               <button
@@ -527,15 +828,19 @@ function QuestionBank() {
 
             <div className="qb-practice-meta">
               <span className="qb-subject-tag">
-                {selectedQuestion.subject}
+                {currentSubject?.name ||
+                  getName(
+                    selectedQuestion.subjectRef,
+                    selectedQuestion.subject || "Course",
+                  )}
               </span>
 
               <span
                 className={`qb-difficulty qb-${(
-                  selectedQuestion.difficulty || 'medium'
+                  selectedQuestion.difficulty || "medium"
                 ).toLowerCase()}`}
               >
-                {selectedQuestion.difficulty || 'Medium'}
+                {selectedQuestion.difficulty || "Medium"}
               </span>
             </div>
 
@@ -544,32 +849,29 @@ function QuestionBank() {
             </h3>
 
             <div className="qb-practice-options">
-              {selectedQuestion.options.map((option, index) => {
-                const isSelected = selectedAnswer === index
-
+              {(selectedQuestion.options || []).map((option, index) => {
+                const isSelected = selectedAnswer === index;
                 const isCorrect =
-                  answerResult &&
-                  answerResult.correctAnswer === index
-
+                  answerResult && answerResult.correctAnswer === index;
                 const isIncorrect =
-                  answerResult &&
-                  isSelected &&
-                  !answerResult.isCorrect
+                  answerResult && isSelected && !answerResult.isCorrect;
 
                 return (
                   <button
                     type="button"
                     key={index}
                     className={[
-                      'qb-practice-option',
-                      isSelected ? 'selected' : '',
-                      isCorrect ? 'correct' : '',
-                      isIncorrect ? 'incorrect' : ''
-                    ].filter(Boolean).join(' ')}
+                      "qb-practice-option",
+                      isSelected ? "selected" : "",
+                      isCorrect ? "correct" : "",
+                      isIncorrect ? "incorrect" : "",
+                    ]
+                      .filter(Boolean)
+                      .join(" ")}
                     onClick={() => {
                       if (!answerResult && !submitting) {
-                        setSelectedAnswer(index)
-                        setSubmitError('')
+                        setSelectedAnswer(index);
+                        setSubmitError("");
                       }
                     }}
                     disabled={Boolean(answerResult) || submitting}
@@ -577,38 +879,31 @@ function QuestionBank() {
                     <span className="qb-option-letter">
                       {String.fromCharCode(65 + index)}
                     </span>
-
                     <span>{option}</span>
-
                     {isCorrect && <span>✓</span>}
                     {isIncorrect && <span>✕</span>}
                   </button>
-                )
+                );
               })}
             </div>
 
-            {submitError && (
-              <p className="qb-submit-error">
-                {submitError}
-              </p>
-            )}
+            {submitError && <p className="qb-submit-error">{submitError}</p>}
 
             {answerResult && (
               <div
                 className={`qb-answer-feedback ${
-                  answerResult.isCorrect ? 'correct' : 'incorrect'
+                  answerResult.isCorrect ? "correct" : "incorrect"
                 }`}
                 role="status"
               >
                 <h3>
                   {answerResult.isCorrect
-                    ? 'Correct answer!'
-                    : 'Not quite. Keep learning!'}
+                    ? "Correct answer!"
+                    : "Not quite. Keep learning!"}
                 </h3>
-
                 <p>
                   {answerResult.explanation ||
-                    'Review the correct answer and continue practicing.'}
+                    "Review the correct answer and continue practicing."}
                 </p>
               </div>
             )}
@@ -630,7 +925,7 @@ function QuestionBank() {
                   onClick={handleSubmitAnswer}
                   disabled={selectedAnswer === null || submitting}
                 >
-                  {submitting ? 'Submitting...' : 'Submit Answer'}
+                  {submitting ? "Submitting..." : "Submit Answer"}
                 </button>
               )}
             </div>
@@ -643,16 +938,16 @@ function QuestionBank() {
         <span>✦</span>
         <div>
           <strong>
-            Every question is a step toward better understanding.
+            Every topic brings you one step closer to exam readiness.
           </strong>
           <p>
-            Keep practicing, review your mistakes, and build confidence.
+            Learn the concept, practice the questions, and build your
+            confidence.
           </p>
         </div>
       </div>
-
     </section>
-  )
+  );
 }
 
-export default QuestionBank
+export default QuestionBank;

@@ -9,20 +9,40 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
   // Check whether a student is already logged in
-  const checkAuth = async () => {
+  const checkAuth = async (signal, isTimedOut = () => false) => {
     try {
-      const data = await apiRequest("/auth/me");
-      setUser(data.user);
+      const data = await apiRequest("/auth/me", { signal });
+
+      if (!signal?.aborted) {
+        setUser(data.user);
+      }
     } catch (error) {
-      setUser(null);
+      if (!signal?.aborted || isTimedOut()) {
+        setUser(null);
+      }
     } finally {
-      setLoading(false);
+      if (!signal?.aborted || isTimedOut()) {
+        setLoading(false);
+      }
     }
   };
 
   // Check login when the application starts
   useEffect(() => {
-    checkAuth();
+    const controller = new AbortController();
+    let timedOut = false;
+
+    const timeoutId = window.setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, 15000);
+
+    checkAuth(controller.signal, () => timedOut);
+
+    return () => {
+      window.clearTimeout(timeoutId);
+      controller.abort();
+    };
   }, []);
 
   // Student login
@@ -36,7 +56,7 @@ export const AuthProvider = ({ children }) => {
     return data;
   };
 
-    // Google student login
+  // Google student login
   const googleLogin = async (credential) => {
     const data = await googleLoginUser(credential);
 
