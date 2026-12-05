@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import "./Overview.css";
+import LoadingScreen from "./LoadingScreen";
 
 import {
   getStudentDashboard,
@@ -148,11 +149,10 @@ function Overview() {
   // Show loading state while fetching dashboard data
   if (isLoading) {
     return (
-      <div className="overview-loading">
-        <div className="loading-spinner" />
-        <h2>Loading your dashboard...</h2>
-        <p>Preparing your learning overview.</p>
-      </div>
+      <LoadingScreen
+        title="Loading your dashboard..."
+        message="Preparing your learning overview."
+      />
     );
   }
 

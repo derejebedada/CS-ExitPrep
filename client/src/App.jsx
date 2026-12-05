@@ -37,7 +37,7 @@ function LoginRoute() {
   const { user, loading } = useAuth();
 
   if (loading) {
-    return <div>Checking your session...</div>;
+    return <SessionLoader />;
   }
 
   if (user?.role === "admin") {
@@ -56,7 +56,7 @@ function PublicRoute({ children }) {
   const { user, loading } = useAuth();
 
   if (loading) {
-    return <div>Checking your session...</div>;
+    return <SessionLoader />;
   }
 
   if (user?.role === "admin") {

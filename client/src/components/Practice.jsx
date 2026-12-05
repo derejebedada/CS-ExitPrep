@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from "react";
 import {
   getCurriculum,
@@ -6,6 +5,7 @@ import {
   submitQuestionAnswer,
 } from "../services/api";
 import "./Practice.css";
+import LoadingScreen from "./LoadingScreen";
 
 // ==================================================
 // HELPER FUNCTIONS
@@ -64,7 +64,9 @@ const getKey = (id, name, prefix = "item") => {
 };
 
 const normalizeName = (value) => {
-  return String(value || "").trim().toLowerCase();
+  return String(value || "")
+    .trim()
+    .toLowerCase();
 };
 
 const getDifficulty = (question) => {
@@ -91,7 +93,7 @@ const getOptionText = (option) => {
         option.value ||
         option.option ||
         option.answer ||
-        ""
+        "",
     );
   }
 
@@ -123,16 +125,11 @@ const getCorrectIndex = (answer) => {
 
   if (typeof answer === "object") {
     answer =
-      answer.index ??
-      answer.value ??
-      answer.answer ??
-      answer.correctAnswer;
+      answer.index ?? answer.value ?? answer.answer ?? answer.correctAnswer;
   }
 
   if (typeof answer === "number") {
-    return Number.isInteger(answer) && answer >= 0 && answer <= 3
-      ? answer
-      : -1;
+    return Number.isInteger(answer) && answer >= 0 && answer <= 3 ? answer : -1;
   }
 
   const normalized = String(answer).trim().toUpperCase();
@@ -209,9 +206,7 @@ function Practice() {
             ? questionData
             : [];
 
-        const loadedCurriculum = Array.isArray(
-          curriculumData?.curriculum
-        )
+        const loadedCurriculum = Array.isArray(curriculumData?.curriculum)
           ? curriculumData.curriculum
           : Array.isArray(curriculumData)
             ? curriculumData
@@ -221,9 +216,7 @@ function Practice() {
         setCurriculum(loadedCurriculum);
       } catch (err) {
         if (mounted) {
-          setError(
-            err.message || "Failed to load practice questions."
-          );
+          setError(err.message || "Failed to load practice questions.");
         }
       } finally {
         if (mounted) {
@@ -263,20 +256,14 @@ function Practice() {
           lookup.set(`id:${subjectId}`, entry);
         }
 
-        lookup.set(
-          `name:${normalizeName(subjectName)}`,
-          entry
-        );
+        lookup.set(`name:${normalizeName(subjectName)}`, entry);
       });
 
       if (themeId) {
         lookup.set(`theme:${themeId}`, theme);
       }
 
-      lookup.set(
-        `theme-name:${normalizeName(themeName)}`,
-        theme
-      );
+      lookup.set(`theme-name:${normalizeName(themeName)}`, theme);
     });
 
     return lookup;
@@ -305,11 +292,7 @@ function Practice() {
       (theme.subjects || []).forEach((subject) => {
         const subjectName = getName(subject, "Untitled course");
         const subjectId = getId(subject);
-        const subjectKey = getKey(
-          subjectId,
-          subjectName,
-          "subject"
-        );
+        const subjectKey = getKey(subjectId, subjectName, "subject");
 
         const subjectEntry = {
           id: subjectKey,
@@ -320,11 +303,7 @@ function Practice() {
         (subject.topics || []).forEach((topic) => {
           const topicName = getName(topic, "Untitled topic");
           const topicId = getId(topic);
-          const topicKey = getKey(
-            topicId,
-            topicName,
-            "topic"
-          );
+          const topicKey = getKey(topicId, topicName, "topic");
 
           subjectEntry.topics.set(topicKey, {
             id: topicKey,
@@ -342,42 +321,28 @@ function Practice() {
     // STEP 2: Connect published questions to the curriculum.
 
     questions.forEach((question) => {
-      const subjectValue =
-        question.subjectRef || question.subject;
+      const subjectValue = question.subjectRef || question.subject;
 
-      const themeValue =
-        question.themeRef || question.theme;
+      const themeValue = question.themeRef || question.theme;
 
-      const topicValue =
-        question.topicRef || question.topic;
+      const topicValue = question.topicRef || question.topic;
 
       const subjectId = getId(subjectValue);
 
-      const subjectName = getName(
-        subjectValue,
-        "Unassigned course"
-      );
+      const subjectName = getName(subjectValue, "Unassigned course");
 
       // Find the course by ID first, then by name.
 
       const subjectEntry =
-        (subjectId
-          ? subjectLookup.get(`id:${subjectId}`)
-          : null) ||
-        subjectLookup.get(
-          `name:${normalizeName(subjectName)}`
-        );
+        (subjectId ? subjectLookup.get(`id:${subjectId}`) : null) ||
+        subjectLookup.get(`name:${normalizeName(subjectName)}`);
 
       const matchedSubject = subjectEntry?.subject;
       const matchedTheme = subjectEntry?.theme;
 
-      const resolvedSubjectName = getName(
-        matchedSubject,
-        subjectName
-      );
+      const resolvedSubjectName = getName(matchedSubject, subjectName);
 
-      const resolvedSubjectId =
-        getId(matchedSubject) || subjectId;
+      const resolvedSubjectId = getId(matchedSubject) || subjectId;
 
       // Find the theme.
 
@@ -388,29 +353,20 @@ function Practice() {
         : null;
 
       const matchedThemeByName = subjectLookup.get(
-        `theme-name:${normalizeName(
-          getName(themeValue, "")
-        )}`
+        `theme-name:${normalizeName(getName(themeValue, ""))}`,
       );
 
       const resolvedTheme =
-        matchedTheme ||
-        matchedThemeById ||
-        matchedThemeByName;
+        matchedTheme || matchedThemeById || matchedThemeByName;
 
       const themeName = getName(
         resolvedTheme,
-        getName(themeValue, "Other questions")
+        getName(themeValue, "Other questions"),
       );
 
-      const resolvedThemeId =
-        getId(resolvedTheme) || themeId;
+      const resolvedThemeId = getId(resolvedTheme) || themeId;
 
-      const themeKey = getKey(
-        resolvedThemeId,
-        themeName,
-        "theme"
-      );
+      const themeKey = getKey(resolvedThemeId, themeName, "theme");
 
       // Create a theme if a question is not assigned to one.
 
@@ -429,7 +385,7 @@ function Practice() {
       const subjectKey = getKey(
         resolvedSubjectId,
         resolvedSubjectName,
-        "subject"
+        "subject",
       );
 
       if (!themeEntry.subjects.has(subjectKey)) {
@@ -446,10 +402,7 @@ function Practice() {
 
       const topicId = getId(topicValue);
 
-      const topicName = getName(
-        topicValue,
-        "General questions"
-      );
+      const topicName = getName(topicValue, "General questions");
 
       let matchedTopic = null;
 
@@ -458,29 +411,19 @@ function Practice() {
 
         matchedTopic =
           curriculumTopics.find(
-            (topic) =>
-              topicId && getId(topic) === topicId
+            (topic) => topicId && getId(topic) === topicId,
           ) ||
           curriculumTopics.find(
             (topic) =>
-              normalizeName(getName(topic)) ===
-              normalizeName(topicName)
+              normalizeName(getName(topic)) === normalizeName(topicName),
           );
       }
 
-      const resolvedTopicName = getName(
-        matchedTopic,
-        topicName
-      );
+      const resolvedTopicName = getName(matchedTopic, topicName);
 
-      const resolvedTopicId =
-        getId(matchedTopic) || topicId;
+      const resolvedTopicId = getId(matchedTopic) || topicId;
 
-      const topicKey = getKey(
-        resolvedTopicId,
-        resolvedTopicName,
-        "topic"
-      );
+      const topicKey = getKey(resolvedTopicId, resolvedTopicName, "topic");
 
       if (!courseEntry.topics.has(topicKey)) {
         courseEntry.topics.set(topicKey, {
@@ -490,21 +433,17 @@ function Practice() {
         });
       }
 
-      courseEntry.topics.get(topicKey).questions.push(
-        question
-      );
+      courseEntry.topics.get(topicKey).questions.push(question);
     });
 
     // STEP 3: Convert Maps into arrays for React.
 
     return Array.from(themeMap.values()).map((theme) => ({
       ...theme,
-      subjects: Array.from(theme.subjects.values()).map(
-        (subject) => ({
-          ...subject,
-          topics: Array.from(subject.topics.values()),
-        })
-      ),
+      subjects: Array.from(theme.subjects.values()).map((subject) => ({
+        ...subject,
+        topics: Array.from(subject.topics.values()),
+      })),
     }));
   }, [curriculum, questions, subjectLookup]);
 
@@ -512,16 +451,14 @@ function Practice() {
   // FIND CURRENT CURRICULUM SELECTIONS
   // ==================================================
 
-  const currentTheme = hierarchy.find(
-    (theme) => theme.id === selectedTheme
-  );
+  const currentTheme = hierarchy.find((theme) => theme.id === selectedTheme);
 
   const currentSubject = currentTheme?.subjects.find(
-    (subject) => subject.id === selectedSubject
+    (subject) => subject.id === selectedSubject,
   );
 
   const currentTopic = currentSubject?.topics.find(
-    (topic) => topic.id === selectedTopic
+    (topic) => topic.id === selectedTopic,
   );
 
   // ==================================================
@@ -536,8 +473,7 @@ function Practice() {
     }
 
     return currentTopic.questions.filter(
-      (question) =>
-        getDifficulty(question) === difficulty
+      (question) => getDifficulty(question) === difficulty,
     );
   }, [currentTopic, difficulty]);
 
@@ -621,12 +557,11 @@ function Practice() {
       return;
     }
 
-    const questionId =
-      currentQuestion._id || currentQuestion.id;
+    const questionId = currentQuestion._id || currentQuestion.id;
 
     if (!questionId) {
       setSubmitError(
-        "This question has no valid ID. Please contact the administrator."
+        "This question has no valid ID. Please contact the administrator.",
       );
       return;
     }
@@ -635,10 +570,7 @@ function Practice() {
       setIsSubmitting(true);
       setSubmitError("");
 
-      const response = await submitQuestionAnswer(
-        questionId,
-        selectedAnswer
-      );
+      const response = await submitQuestionAnswer(questionId, selectedAnswer);
 
       const result = {
         isCorrect: Boolean(response?.isCorrect),
@@ -657,8 +589,7 @@ function Practice() {
       ]);
     } catch (err) {
       setSubmitError(
-        err.message ||
-          "Failed to submit your answer. Please try again."
+        err.message || "Failed to submit your answer. Please try again.",
       );
     } finally {
       setIsSubmitting(false);
@@ -690,23 +621,17 @@ function Practice() {
   const totalAnswered = completedResults.length;
 
   const correctCount = completedResults.filter(
-    (result) => result.isCorrect
+    (result) => result.isCorrect,
   ).length;
 
   const accuracy =
-    totalAnswered > 0
-      ? Math.round(
-          (correctCount / totalAnswered) * 100
-        )
-      : 0;
+    totalAnswered > 0 ? Math.round((correctCount / totalAnswered) * 100) : 0;
 
   const sessionProgress =
     sessionQuestions.length > 0
       ? Math.round(
-          (
-            (currentIndex + (answerResult ? 1 : 0)) /
-            sessionQuestions.length
-          ) * 100
+          ((currentIndex + (answerResult ? 1 : 0)) / sessionQuestions.length) *
+            100,
         )
       : 0;
 
@@ -718,15 +643,10 @@ function Practice() {
 
   if (loading) {
     return (
-      <section className="practice-page">
-        <div className="practice-loading">
-          <div className="practice-loading-spinner" />
-          <h2>Preparing your Practice Center</h2>
-          <p>
-            Loading your curriculum and published questions...
-          </p>
-        </div>
-      </section>
+      <LoadingScreen
+        title="Preparing your Practice Center..."
+        message="Loading your curriculum and published questions."
+      />
     );
   }
 
@@ -745,9 +665,7 @@ function Practice() {
           <button
             type="button"
             className="practice-start-button"
-            onClick={() =>
-              setReloadKey((previous) => previous + 1)
-            }
+            onClick={() => setReloadKey((previous) => previous + 1)}
           >
             Try Again
           </button>
@@ -764,16 +682,13 @@ function Practice() {
     <section className="practice-page">
       <div className="practice-heading">
         <div>
-          <span className="practice-eyebrow">
-            YOUR LEARNING WORKSPACE
-          </span>
+          <span className="practice-eyebrow">YOUR LEARNING WORKSPACE</span>
 
           <h1>Practice Center</h1>
 
           <p>
-            Master Computer Science step by step. Choose a
-            theme, explore its courses, and practice one topic
-            at a time.
+            Master Computer Science step by step. Choose a theme, explore its
+            courses, and practice one topic at a time.
           </p>
         </div>
 
@@ -795,9 +710,7 @@ function Practice() {
         </div>
 
         <div className="practice-overview-item">
-          <span className="practice-overview-icon green">
-            ✓
-          </span>
+          <span className="practice-overview-icon green">✓</span>
           <div>
             <span>AVAILABLE THEMES</span>
             <strong>{hierarchy.length}</strong>
@@ -805,15 +718,11 @@ function Practice() {
         </div>
 
         <div className="practice-overview-item">
-          <span className="practice-overview-icon purple">
-            ◎
-          </span>
+          <span className="practice-overview-icon purple">◎</span>
           <div>
             <span>SESSION ACCURACY</span>
             <strong>
-              {sessionStarted || sessionFinished
-                ? `${accuracy}%`
-                : "—"}
+              {sessionStarted || sessionFinished ? `${accuracy}%` : "—"}
             </strong>
           </div>
         </div>
@@ -888,11 +797,7 @@ function Practice() {
         selectedTopic ||
         sessionStarted ||
         sessionFinished) && (
-        <button
-          type="button"
-          className="practice-back-button"
-          onClick={goBack}
-        >
+        <button type="button" className="practice-back-button" onClick={goBack}>
           <span>←</span>
           {sessionStarted || sessionFinished
             ? "Back to topic"
@@ -908,90 +813,78 @@ function Practice() {
           LEVEL 1: THEME SELECTION
       ========================================== */}
 
-      {!selectedTheme &&
-        !sessionStarted &&
-        !sessionFinished && (
-          <div className="practice-hierarchy-section">
-            <div className="practice-section-heading">
-              <div>
-                <span className="practice-section-label">
-                  STEP 01 — CHOOSE YOUR DIRECTION
-                </span>
-
-                <h2>Explore Computer Science Themes</h2>
-
-                <p>
-                  Start by choosing a major area of Computer
-                  Science.
-                </p>
-              </div>
-
-              <span className="practice-count-badge">
-                {hierarchy.length} Themes
+      {!selectedTheme && !sessionStarted && !sessionFinished && (
+        <div className="practice-hierarchy-section">
+          <div className="practice-section-heading">
+            <div>
+              <span className="practice-section-label">
+                STEP 01 — CHOOSE YOUR DIRECTION
               </span>
+
+              <h2>Explore Computer Science Themes</h2>
+
+              <p>Start by choosing a major area of Computer Science.</p>
             </div>
 
-            {hierarchy.length === 0 ? (
-              <div className="practice-empty-state">
-                <h3>No curriculum available</h3>
-                <p>
-                  Themes and courses will appear here when the
-                  curriculum is available.
-                </p>
-              </div>
-            ) : (
-              <div className="practice-hierarchy-grid">
-                {hierarchy.map((theme, index) => {
-                  const courseCount = theme.subjects.length;
-
-                  const questionCount = theme.subjects.reduce(
-                    (total, subject) =>
-                      total +
-                      subject.topics.reduce(
-                        (sum, topic) =>
-                          sum + topic.questions.length,
-                        0
-                      ),
-                    0
-                  );
-
-                  return (
-                    <button
-                      type="button"
-                      className="practice-hierarchy-card"
-                      key={theme.id}
-                      onClick={() => openTheme(theme.id)}
-                    >
-                      <span className="practice-card-number">
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
-
-                      <span className="practice-card-icon">
-                        {["⌘", "⌨", "◈", "✦", "▣", "λ"][
-                          index % 6
-                        ]}
-                      </span>
-
-                      <span className="practice-card-title">
-                        {theme.name}
-                      </span>
-
-                      <span className="practice-card-meta">
-                        {courseCount} Courses
-                        <span>•</span>
-                        {questionCount} Questions
-                      </span>
-
-                      <span className="practice-card-arrow">
-                        →
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
+            <span className="practice-count-badge">
+              {hierarchy.length} Themes
+            </span>
           </div>
-        )}
+
+          {hierarchy.length === 0 ? (
+            <div className="practice-empty-state">
+              <h3>No curriculum available</h3>
+              <p>
+                Themes and courses will appear here when the curriculum is
+                available.
+              </p>
+            </div>
+          ) : (
+            <div className="practice-hierarchy-grid">
+              {hierarchy.map((theme, index) => {
+                const courseCount = theme.subjects.length;
+
+                const questionCount = theme.subjects.reduce(
+                  (total, subject) =>
+                    total +
+                    subject.topics.reduce(
+                      (sum, topic) => sum + topic.questions.length,
+                      0,
+                    ),
+                  0,
+                );
+
+                return (
+                  <button
+                    type="button"
+                    className="practice-hierarchy-card"
+                    key={theme.id}
+                    onClick={() => openTheme(theme.id)}
+                  >
+                    <span className="practice-card-number">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+
+                    <span className="practice-card-icon">
+                      {["⌘", "⌨", "◈", "✦", "▣", "λ"][index % 6]}
+                    </span>
+
+                    <span className="practice-card-title">{theme.name}</span>
+
+                    <span className="practice-card-meta">
+                      {courseCount} Courses
+                      <span>•</span>
+                      {questionCount} Questions
+                    </span>
+
+                    <span className="practice-card-arrow">→</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* ==========================================
           LEVEL 2: COURSE SELECTION
@@ -1011,8 +904,8 @@ function Practice() {
                 <h2>{currentTheme?.name}</h2>
 
                 <p>
-                  Choose a course to explore its topics and
-                  available practice questions.
+                  Choose a course to explore its topics and available practice
+                  questions.
                 </p>
               </div>
 
@@ -1024,56 +917,43 @@ function Practice() {
             {!currentTheme?.subjects.length ? (
               <div className="practice-empty-state">
                 <h3>No courses available</h3>
-                <p>
-                  Courses for this theme have not been added
-                  yet.
-                </p>
+                <p>Courses for this theme have not been added yet.</p>
               </div>
             ) : (
               <div className="practice-hierarchy-grid">
-                {currentTheme.subjects.map(
-                  (subject, index) => {
-                    const questionCount =
-                      subject.topics.reduce(
-                        (total, topic) =>
-                          total + topic.questions.length,
-                        0
-                      );
+                {currentTheme.subjects.map((subject, index) => {
+                  const questionCount = subject.topics.reduce(
+                    (total, topic) => total + topic.questions.length,
+                    0,
+                  );
 
-                    return (
-                      <button
-                        type="button"
-                        className="practice-hierarchy-card"
-                        key={subject.id}
-                        onClick={() =>
-                          openSubject(subject.id)
-                        }
-                      >
-                        <span className="practice-card-number">
-                          {String(index + 1).padStart(2, "0")}
-                        </span>
+                  return (
+                    <button
+                      type="button"
+                      className="practice-hierarchy-card"
+                      key={subject.id}
+                      onClick={() => openSubject(subject.id)}
+                    >
+                      <span className="practice-card-number">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
 
-                        <span className="practice-card-icon">
-                          ▤
-                        </span>
+                      <span className="practice-card-icon">▤</span>
 
-                        <span className="practice-card-title">
-                          {subject.name}
-                        </span>
+                      <span className="practice-card-title">
+                        {subject.name}
+                      </span>
 
-                        <span className="practice-card-meta">
-                          {subject.topics.length} Topics
-                          <span>•</span>
-                          {questionCount} Questions
-                        </span>
+                      <span className="practice-card-meta">
+                        {subject.topics.length} Topics
+                        <span>•</span>
+                        {questionCount} Questions
+                      </span>
 
-                        <span className="practice-card-arrow">
-                          →
-                        </span>
-                      </button>
-                    );
-                  }
-                )}
+                      <span className="practice-card-arrow">→</span>
+                    </button>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -1097,8 +977,7 @@ function Practice() {
                 <h2>{currentSubject?.name}</h2>
 
                 <p>
-                  Select a topic and start practicing its
-                  published questions.
+                  Select a topic and start practicing its published questions.
                 </p>
               </div>
 
@@ -1110,39 +989,31 @@ function Practice() {
             {!currentSubject?.topics.length ? (
               <div className="practice-empty-state">
                 <h3>No topics available</h3>
-                <p>
-                  Topics for this course have not been added
-                  yet.
-                </p>
+                <p>Topics for this course have not been added yet.</p>
               </div>
             ) : (
               <div className="practice-topic-list">
-                {currentSubject.topics.map(
-                  (topic, index) => (
-                    <button
-                      type="button"
-                      className="practice-topic-card"
-                      key={topic.id}
-                      onClick={() => openTopic(topic.id)}
-                    >
-                      <span className="practice-topic-number">
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
+                {currentSubject.topics.map((topic, index) => (
+                  <button
+                    type="button"
+                    className="practice-topic-card"
+                    key={topic.id}
+                    onClick={() => openTopic(topic.id)}
+                  >
+                    <span className="practice-topic-number">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
 
-                      <span className="practice-topic-info">
-                        <strong>{topic.name}</strong>
-                        <small>
-                          {topic.questions.length} Published
-                          Questions
-                        </small>
-                      </span>
+                    <span className="practice-topic-info">
+                      <strong>{topic.name}</strong>
+                      <small>
+                        {topic.questions.length} Published Questions
+                      </small>
+                    </span>
 
-                      <span className="practice-topic-action">
-                        Practice →
-                      </span>
-                    </button>
-                  )
-                )}
+                    <span className="practice-topic-action">Practice →</span>
+                  </button>
+                ))}
               </div>
             )}
           </div>
@@ -1152,382 +1023,335 @@ function Practice() {
           TOPIC OVERVIEW AND SESSION SETTINGS
       ========================================== */}
 
-      {selectedTopic &&
-        !sessionStarted &&
-        !sessionFinished && (
-          <div className="practice-topic-overview">
-            <div className="practice-topic-summary">
-              <span className="practice-section-label">
-                READY TO PRACTICE?
-              </span>
+      {selectedTopic && !sessionStarted && !sessionFinished && (
+        <div className="practice-topic-overview">
+          <div className="practice-topic-summary">
+            <span className="practice-section-label">READY TO PRACTICE?</span>
 
-              <h2>{currentTopic?.name}</h2>
+            <h2>{currentTopic?.name}</h2>
 
-              <p>
-                {currentSubject?.name} · {currentTheme?.name}
-              </p>
+            <p>
+              {currentSubject?.name} · {currentTheme?.name}
+            </p>
 
-              <div className="practice-topic-stat-row">
-                <div>
-                  <strong>
-                    {currentTopic?.questions.length || 0}
-                  </strong>
-                  <span>Available Questions</span>
-                </div>
+            <div className="practice-topic-stat-row">
+              <div>
+                <strong>{currentTopic?.questions.length || 0}</strong>
+                <span>Available Questions</span>
+              </div>
 
-                <div>
-                  <strong>
-                    {currentTopic?.questions.filter(
-                      (q) => getDifficulty(q) === "easy"
-                    ).length || 0}
-                  </strong>
-                  <span>Easy</span>
-                </div>
+              <div>
+                <strong>
+                  {currentTopic?.questions.filter(
+                    (q) => getDifficulty(q) === "easy",
+                  ).length || 0}
+                </strong>
+                <span>Easy</span>
+              </div>
 
-                <div>
-                  <strong>
-                    {currentTopic?.questions.filter(
-                      (q) => getDifficulty(q) === "medium"
-                    ).length || 0}
-                  </strong>
-                  <span>Medium</span>
-                </div>
+              <div>
+                <strong>
+                  {currentTopic?.questions.filter(
+                    (q) => getDifficulty(q) === "medium",
+                  ).length || 0}
+                </strong>
+                <span>Medium</span>
+              </div>
 
-                <div>
-                  <strong>
-                    {currentTopic?.questions.filter(
-                      (q) => getDifficulty(q) === "hard"
-                    ).length || 0}
-                  </strong>
-                  <span>Hard</span>
-                </div>
+              <div>
+                <strong>
+                  {currentTopic?.questions.filter(
+                    (q) => getDifficulty(q) === "hard",
+                  ).length || 0}
+                </strong>
+                <span>Hard</span>
               </div>
             </div>
-
-            <div className="practice-session-settings">
-              <h3>Customize your practice</h3>
-
-              <label htmlFor="practice-difficulty">
-                Select difficulty level
-              </label>
-
-              <select
-                id="practice-difficulty"
-                className="practice-difficulty-select"
-                value={difficulty}
-                onChange={(event) =>
-                  setDifficulty(event.target.value)
-                }
-              >
-                <option value="all">
-                  All Difficulty Levels
-                </option>
-                <option value="easy">Easy</option>
-                <option value="medium">Medium</option>
-                <option value="hard">Hard</option>
-              </select>
-
-              <p className="practice-available-count">
-                {filteredQuestions.length} questions match your
-                selection.
-              </p>
-
-              <button
-                type="button"
-                className="practice-start-button"
-                onClick={startPractice}
-                disabled={filteredQuestions.length === 0}
-              >
-                Start Practice Session
-                <span>→</span>
-              </button>
-
-              {filteredQuestions.length === 0 && (
-                <p className="practice-no-questions">
-                  No published questions are available for this
-                  difficulty in the selected topic.
-                </p>
-              )}
-            </div>
           </div>
-        )}
+
+          <div className="practice-session-settings">
+            <h3>Customize your practice</h3>
+
+            <label htmlFor="practice-difficulty">Select difficulty level</label>
+
+            <select
+              id="practice-difficulty"
+              className="practice-difficulty-select"
+              value={difficulty}
+              onChange={(event) => setDifficulty(event.target.value)}
+            >
+              <option value="all">All Difficulty Levels</option>
+              <option value="easy">Easy</option>
+              <option value="medium">Medium</option>
+              <option value="hard">Hard</option>
+            </select>
+
+            <p className="practice-available-count">
+              {filteredQuestions.length} questions match your selection.
+            </p>
+
+            <button
+              type="button"
+              className="practice-start-button"
+              onClick={startPractice}
+              disabled={filteredQuestions.length === 0}
+            >
+              Start Practice Session
+              <span>→</span>
+            </button>
+
+            {filteredQuestions.length === 0 && (
+              <p className="practice-no-questions">
+                No published questions are available for this difficulty in the
+                selected topic.
+              </p>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* ==========================================
           ACTIVE PRACTICE SESSION
       ========================================== */}
 
-      {sessionStarted &&
-        !sessionFinished &&
-        currentQuestion && (
-          <div className="practice-workspace">
-            <div className="practice-workspace-header">
-              <div>
-                <span className="practice-section-label">
-                  YOUR PRACTICE SESSION
-                </span>
-                <h2>Test your knowledge</h2>
-              </div>
+      {sessionStarted && !sessionFinished && currentQuestion && (
+        <div className="practice-workspace">
+          <div className="practice-workspace-header">
+            <div>
+              <span className="practice-section-label">
+                YOUR PRACTICE SESSION
+              </span>
+              <h2>Test your knowledge</h2>
+            </div>
 
-              <span className="practice-question-counter">
-                QUESTION {currentIndex + 1} OF{" "}
-                {sessionQuestions.length}
+            <span className="practice-question-counter">
+              QUESTION {currentIndex + 1} OF {sessionQuestions.length}
+            </span>
+          </div>
+
+          {/* SESSION PROGRESS */}
+
+          <div className="practice-progress-section">
+            <div className="practice-progress-track">
+              <div
+                className="practice-progress-fill"
+                style={{
+                  width: `${sessionProgress}%`,
+                }}
+              />
+            </div>
+
+            <span>{sessionProgress}% completed</span>
+          </div>
+
+          {/* QUESTION */}
+
+          <div className="practice-question-content">
+            <div className="practice-question-meta">
+              <span className="practice-subject-badge">
+                {getName(
+                  currentQuestion.subjectRef,
+                  getName(
+                    currentQuestion.subject,
+                    currentSubject?.name || "Course",
+                  ),
+                )}
+              </span>
+
+              <span
+                className={`practice-difficulty ${getDifficulty(
+                  currentQuestion,
+                )}`}
+              >
+                {getDifficulty(currentQuestion)}
+              </span>
+
+              <span className="practice-topic-badge">
+                {getName(
+                  currentQuestion.topicRef,
+                  getName(currentQuestion.topic, currentTopic?.name || "Topic"),
+                )}
               </span>
             </div>
 
-            {/* SESSION PROGRESS */}
+            <div className="practice-question-title">
+              <span className="practice-question-label">
+                QUESTION {String(currentIndex + 1).padStart(2, "0")}
+              </span>
 
-            <div className="practice-progress-section">
-              <div className="practice-progress-track">
-                <div
-                  className="practice-progress-fill"
-                  style={{
-                    width: `${sessionProgress}%`,
-                  }}
-                />
-              </div>
+              <h2>
+                {currentQuestion.questionText ||
+                  "Question text is unavailable."}
+              </h2>
 
-              <span>{sessionProgress}% completed</span>
+              <p>Select the correct answer from the options below.</p>
             </div>
 
-            {/* QUESTION */}
+            {/* ANSWER OPTIONS */}
 
-            <div className="practice-question-content">
-              <div className="practice-question-meta">
-                <span className="practice-subject-badge">
-                  {getName(
-                    currentQuestion.subjectRef,
-                    getName(
-                      currentQuestion.subject,
-                      currentSubject?.name || "Course"
-                    )
-                  )}
-                </span>
+            <div className="answer-options">
+              {currentOptions.map((option, index) => {
+                const isSelected = selectedAnswer === index;
 
-                <span
-                  className={`practice-difficulty ${getDifficulty(
-                    currentQuestion
-                  )}`}
-                >
-                  {getDifficulty(currentQuestion)}
-                </span>
+                const correctIndex = getCorrectIndex(
+                  answerResult?.correctAnswer,
+                );
 
-                <span className="practice-topic-badge">
-                  {getName(
-                    currentQuestion.topicRef,
-                    getName(
-                      currentQuestion.topic,
-                      currentTopic?.name || "Topic"
-                    )
-                  )}
-                </span>
-              </div>
+                const isCorrectOption =
+                  Boolean(answerResult) && correctIndex === index;
 
-              <div className="practice-question-title">
-                <span className="practice-question-label">
-                  QUESTION{" "}
-                  {String(currentIndex + 1).padStart(2, "0")}
-                </span>
+                let optionClass = "";
 
-                <h2>
-                  {currentQuestion.questionText ||
-                    "Question text is unavailable."}
-                </h2>
+                if (isSelected) {
+                  optionClass = "selected";
+                }
 
-                <p>
-                  Select the correct answer from the options
-                  below.
-                </p>
-              </div>
+                if (answerResult && isCorrectOption) {
+                  optionClass = "correct";
+                } else if (
+                  answerResult &&
+                  isSelected &&
+                  !answerResult.isCorrect
+                ) {
+                  optionClass = "incorrect";
+                }
 
-              {/* ANSWER OPTIONS */}
-
-              <div className="answer-options">
-                {currentOptions.map((option, index) => {
-                  const isSelected =
-                    selectedAnswer === index;
-
-                  const correctIndex = getCorrectIndex(
-                    answerResult?.correctAnswer
-                  );
-
-                  const isCorrectOption =
-                    Boolean(answerResult) &&
-                    correctIndex === index;
-
-                  let optionClass = "";
-
-                  if (isSelected) {
-                    optionClass = "selected";
-                  }
-
-                  if (
-                    answerResult &&
-                    isCorrectOption
-                  ) {
-                    optionClass = "correct";
-                  } else if (
-                    answerResult &&
-                    isSelected &&
-                    !answerResult.isCorrect
-                  ) {
-                    optionClass = "incorrect";
-                  }
-
-                  return (
-                    <button
-                      type="button"
-                      key={`${currentQuestion._id || currentQuestion.id}-${index}`}
-                      className={`practice-option ${optionClass}`}
-                      onClick={() => {
-                        if (
-                          !answerResult &&
-                          !isSubmitting
-                        ) {
-                          setSelectedAnswer(index);
-                        }
-                      }}
-                      disabled={
-                        Boolean(answerResult) ||
-                        isSubmitting
+                return (
+                  <button
+                    type="button"
+                    key={`${currentQuestion._id || currentQuestion.id}-${index}`}
+                    className={`practice-option ${optionClass}`}
+                    onClick={() => {
+                      if (!answerResult && !isSubmitting) {
+                        setSelectedAnswer(index);
                       }
-                    >
-                      <span className="option-letter">
-                        {String.fromCharCode(65 + index)}
-                      </span>
-
-                      <span className="option-text">
-                        {getOptionText(option)}
-                      </span>
-
-                      <span className="option-indicator">
-                        {answerResult && isCorrectOption
-                          ? "✓"
-                          : isSelected
-                            ? "●"
-                            : ""}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {currentOptions.length === 0 && (
-                <div className="practice-submit-error">
-                  This question has no available answer options.
-                  Please contact the administrator.
-                </div>
-              )}
-
-              {/* SUBMISSION ERROR */}
-
-              {submitError && (
-                <div className="practice-submit-error">
-                  {submitError}
-                </div>
-              )}
-
-              {/* ANSWER FEEDBACK */}
-
-              {answerResult && (
-                <div
-                  className={`practice-feedback ${
-                    answerResult.isCorrect
-                      ? "feedback-correct"
-                      : "feedback-incorrect"
-                  }`}
-                >
-                  <div className="feedback-heading">
-                    <span className="feedback-icon">
-                      {answerResult.isCorrect ? "✓" : "!"}
+                    }}
+                    disabled={Boolean(answerResult) || isSubmitting}
+                  >
+                    <span className="option-letter">
+                      {String.fromCharCode(65 + index)}
                     </span>
 
-                    <div>
-                      <strong>
-                        {answerResult.isCorrect
-                          ? "Excellent! Correct answer."
-                          : "Not quite. Keep learning!"}
-                      </strong>
+                    <span className="option-text">{getOptionText(option)}</span>
 
-                      <p>
-                        {answerResult.isCorrect
-                          ? "You selected the correct answer."
-                          : `The correct answer is ${
-                              correctIndex >= 0 &&
-                              currentOptions[correctIndex] !==
-                                undefined
-                                ? getOptionText(
-                                    currentOptions[correctIndex]
-                                  )
-                                : "not available"
-                            }.`}
-                      </p>
-                    </div>
-                  </div>
+                    <span className="option-indicator">
+                      {answerResult && isCorrectOption
+                        ? "✓"
+                        : isSelected
+                          ? "●"
+                          : ""}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
 
-                  <div className="feedback-explanation">
-                    <strong>Explanation</strong>
+            {currentOptions.length === 0 && (
+              <div className="practice-submit-error">
+                This question has no available answer options. Please contact
+                the administrator.
+              </div>
+            )}
+
+            {/* SUBMISSION ERROR */}
+
+            {submitError && (
+              <div className="practice-submit-error">{submitError}</div>
+            )}
+
+            {/* ANSWER FEEDBACK */}
+
+            {answerResult && (
+              <div
+                className={`practice-feedback ${
+                  answerResult.isCorrect
+                    ? "feedback-correct"
+                    : "feedback-incorrect"
+                }`}
+              >
+                <div className="feedback-heading">
+                  <span className="feedback-icon">
+                    {answerResult.isCorrect ? "✓" : "!"}
+                  </span>
+
+                  <div>
+                    <strong>
+                      {answerResult.isCorrect
+                        ? "Excellent! Correct answer."
+                        : "Not quite. Keep learning!"}
+                    </strong>
 
                     <p>
-                      {answerResult.explanation ||
-                        "No explanation is available for this question."}
+                      {answerResult.isCorrect
+                        ? "You selected the correct answer."
+                        : `The correct answer is ${
+                            correctIndex >= 0 &&
+                            currentOptions[correctIndex] !== undefined
+                              ? getOptionText(currentOptions[correctIndex])
+                              : "not available"
+                          }.`}
                     </p>
                   </div>
                 </div>
-              )}
 
-              {/* SESSION ACTIONS */}
+                <div className="feedback-explanation">
+                  <strong>Explanation</strong>
 
-              <div className="practice-actions">
-                {!answerResult ? (
+                  <p>
+                    {answerResult.explanation ||
+                      "No explanation is available for this question."}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {/* SESSION ACTIONS */}
+
+            <div className="practice-actions">
+              {!answerResult ? (
+                <button
+                  type="button"
+                  className="check-answer"
+                  onClick={checkAnswer}
+                  disabled={
+                    selectedAnswer === null ||
+                    isSubmitting ||
+                    currentOptions.length === 0
+                  }
+                >
+                  {isSubmitting ? "Submitting..." : "Check Answer"}
+                  <span>{isSubmitting ? "..." : "→"}</span>
+                </button>
+              ) : (
+                <div className="practice-result-actions">
                   <button
                     type="button"
-                    className="check-answer"
-                    onClick={checkAnswer}
-                    disabled={
-                      selectedAnswer === null ||
-                      isSubmitting ||
-                      currentOptions.length === 0
-                    }
+                    className="next-question"
+                    onClick={nextQuestion}
                   >
-                    {isSubmitting
-                      ? "Submitting..."
-                      : "Check Answer"}
-                    <span>
-                      {isSubmitting ? "..." : "→"}
-                    </span>
+                    {currentIndex === sessionQuestions.length - 1
+                      ? "Finish Session"
+                      : "Next Question"}
+                    <span>→</span>
                   </button>
-                ) : (
-                  <div className="practice-result-actions">
-                    <button
-                      type="button"
-                      className="next-question"
-                      onClick={nextQuestion}
-                    >
-                      {currentIndex ===
-                      sessionQuestions.length - 1
-                        ? "Finish Session"
-                        : "Next Question"}
-                      <span>→</span>
-                    </button>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div className="practice-tip">
-              <span className="practice-tip-icon">✦</span>
-
-              <div>
-                <strong>Learning tip</strong>
-                <p>
-                  Understand why an answer is correct. This
-                  will help you solve similar questions in your
-                  exit examination.
-                </p>
-              </div>
+                </div>
+              )}
             </div>
           </div>
-        )}
+
+          <div className="practice-tip">
+            <span className="practice-tip-icon">✦</span>
+
+            <div>
+              <strong>Learning tip</strong>
+              <p>
+                Understand why an answer is correct. This will help you solve
+                similar questions in your exit examination.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ==========================================
           SESSION COMPLETION
@@ -1535,22 +1359,16 @@ function Practice() {
 
       {sessionFinished && (
         <div className="practice-completion">
-          <div className="practice-completion-icon">
-            ✓
-          </div>
+          <div className="practice-completion-icon">✓</div>
 
-          <span className="practice-section-label">
-            SESSION COMPLETED
-          </span>
+          <span className="practice-section-label">SESSION COMPLETED</span>
 
-          <h2>
-            Great work! You finished this practice session.
-          </h2>
+          <h2>Great work! You finished this practice session.</h2>
 
           <p>
             You have completed the questions in{" "}
-            {currentTopic?.name || "your selected topic"}.
-            Review your results and continue learning.
+            {currentTopic?.name || "your selected topic"}. Review your results
+            and continue learning.
           </p>
 
           <div className="practice-completion-stats">
@@ -1565,9 +1383,7 @@ function Practice() {
             </div>
 
             <div>
-              <strong>
-                {totalAnswered - correctCount}
-              </strong>
+              <strong>{totalAnswered - correctCount}</strong>
               <span>Incorrect</span>
             </div>
 
@@ -1600,24 +1416,20 @@ function Practice() {
 
       {/* Handle an unexpected empty session state. */}
 
-      {sessionStarted &&
-        !sessionFinished &&
-        !currentQuestion && (
-          <div className="practice-empty-state">
-            <h3>Question unavailable</h3>
-            <p>
-              There are no questions available in this session.
-            </p>
+      {sessionStarted && !sessionFinished && !currentQuestion && (
+        <div className="practice-empty-state">
+          <h3>Question unavailable</h3>
+          <p>There are no questions available in this session.</p>
 
-            <button
-              type="button"
-              className="practice-start-button"
-              onClick={resetSession}
-            >
-              Back to Topic
-            </button>
-          </div>
-        )}
+          <button
+            type="button"
+            className="practice-start-button"
+            onClick={resetSession}
+          >
+            Back to Topic
+          </button>
+        </div>
+      )}
     </section>
   );
 }

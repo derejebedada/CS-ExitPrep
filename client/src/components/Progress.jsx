@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import LoadingScreen from "./LoadingScreen";
 import {
   getMyAttempts,
   getMyStatistics,
@@ -202,12 +203,10 @@ function Progress() {
 
   if (loading) {
     return (
-      <section className="progress-page">
-        <div className="activity-empty">
-          <h3>Loading your progress...</h3>
-          <p>Please wait while we retrieve your learning data.</p>
-        </div>
-      </section>
+      <LoadingScreen
+        title="Loading your progress..."
+        message="Retrieving your learning activity and performance data."
+      />
     );
   }
 

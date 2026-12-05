@@ -1,5 +1,5 @@
-
 import { useEffect, useState } from "react";
+import LoadingScreen from "./LoadingScreen";
 
 import {
   getAllExams,
@@ -62,9 +62,7 @@ function AdminExamManagement() {
       setExams(examResponse.exams || []);
       setStatistics(statisticsResponse.statistics || []);
       setCurriculum(
-        (curriculumResponse.curriculum || []).filter(
-          (theme) => theme.isActive
-        )
+        (curriculumResponse.curriculum || []).filter((theme) => theme.isActive),
       );
     } catch (error) {
       setError(error.message || "Failed to load exam data.");
@@ -96,19 +94,14 @@ function AdminExamManagement() {
   const handleBlueprintChange = (themeId, value) => {
     setFormData((previous) => {
       const existing = previous.blueprint.find(
-        (item) => item.theme === themeId
+        (item) => item.theme === themeId,
       );
 
       const updatedBlueprint = existing
         ? previous.blueprint.map((item) =>
-            item.theme === themeId
-              ? { ...item, percent: Number(value) }
-              : item
+            item.theme === themeId ? { ...item, percent: Number(value) } : item,
           )
-        : [
-            ...previous.blueprint,
-            { theme: themeId, percent: Number(value) },
-          ];
+        : [...previous.blueprint, { theme: themeId, percent: Number(value) }];
 
       return {
         ...previous,
@@ -130,12 +123,13 @@ function AdminExamManagement() {
 
   const blueprintTotal = formData.blueprint.reduce(
     (total, item) => total + item.percent,
-    0
+    0,
   );
 
-  const difficultyTotal = Object.values(
-    formData.difficultyMix
-  ).reduce((total, value) => total + value, 0);
+  const difficultyTotal = Object.values(formData.difficultyMix).reduce(
+    (total, value) => total + value,
+    0,
+  );
 
   // Create exam
   const handleCreateExam = async (event) => {
@@ -189,7 +183,7 @@ function AdminExamManagement() {
         await toggleExamStatus(examId);
       } else if (action === "delete") {
         const confirmed = window.confirm(
-          "Are you sure you want to permanently delete this exam?"
+          "Are you sure you want to permanently delete this exam?",
         );
 
         if (!confirmed) return;
@@ -207,15 +201,15 @@ function AdminExamManagement() {
 
   if (loading) {
     return (
-      <div className="admin-exam-loading">
-        Loading exam management...
-      </div>
+      <LoadingScreen
+        title="Loading exam management..."
+        message="Retrieving examination settings and records."
+      />
     );
   }
 
   return (
     <div className="admin-exam-management">
-
       {/* PAGE HEADER */}
       <div className="admin-exam-header">
         <div>
@@ -244,20 +238,13 @@ function AdminExamManagement() {
 
       {/* CREATE EXAM FORM */}
       {showCreateForm && (
-        <form
-          className="admin-exam-create-form"
-          onSubmit={handleCreateExam}
-        >
+        <form className="admin-exam-create-form" onSubmit={handleCreateExam}>
           <div className="admin-exam-form-heading">
             <h2>Create New Exam</h2>
             <p>Configure the assessment before saving it as a draft.</p>
           </div>
 
-          {formError && (
-            <div className="admin-exam-error">
-              {formError}
-            </div>
-          )}
+          {formError && <div className="admin-exam-error">{formError}</div>}
 
           {/* BASIC INFORMATION */}
           <div className="admin-exam-form-section">
@@ -354,14 +341,14 @@ function AdminExamManagement() {
           <div className="admin-exam-form-section">
             <h3>3. Curriculum Blueprint</h3>
             <p>
-              Set how much of the exam should come from each theme.
-              The total must equal 100%.
+              Set how much of the exam should come from each theme. The total
+              must equal 100%.
             </p>
 
             <div className="admin-exam-blueprint-list">
               {curriculum.map((theme) => {
                 const selectedTheme = formData.blueprint.find(
-                  (item) => item.theme === theme._id
+                  (item) => item.theme === theme._id,
                 );
 
                 return (
@@ -375,10 +362,7 @@ function AdminExamManagement() {
                         max="100"
                         value={selectedTheme?.percent ?? 0}
                         onChange={(event) =>
-                          handleBlueprintChange(
-                            theme._id,
-                            event.target.value
-                          )
+                          handleBlueprintChange(theme._id, event.target.value)
                         }
                       />
                       <span>%</span>
@@ -400,8 +384,8 @@ function AdminExamManagement() {
           <div className="admin-exam-form-section">
             <h3>4. Difficulty Distribution</h3>
             <p>
-              Choose the percentage of easy, medium, and hard questions.
-              The total must equal 100%.
+              Choose the percentage of easy, medium, and hard questions. The
+              total must equal 100%.
             </p>
 
             <div className="admin-exam-form-grid">
@@ -414,10 +398,7 @@ function AdminExamManagement() {
                     max="100"
                     value={formData.difficultyMix[difficulty]}
                     onChange={(event) =>
-                      handleDifficultyChange(
-                        difficulty,
-                        event.target.value
-                      )
+                      handleDifficultyChange(difficulty, event.target.value)
                     }
                   />
                 </label>
@@ -522,10 +503,7 @@ function AdminExamManagement() {
             <p>Manage your diagnostic and mock examinations.</p>
           </div>
 
-          <button
-            className="admin-exam-refresh-button"
-            onClick={loadExamData}
-          >
+          <button className="admin-exam-refresh-button" onClick={loadExamData}>
             Refresh
           </button>
         </div>
@@ -534,9 +512,7 @@ function AdminExamManagement() {
           <div className="admin-exam-empty">
             <div className="admin-exam-empty-icon">📚</div>
             <h3>No exams created yet</h3>
-            <p>
-              Create your first exam to start managing student assessments.
-            </p>
+            <p>Create your first exam to start managing student assessments.</p>
           </div>
         ) : (
           <div className="admin-exam-table-wrapper">
@@ -626,9 +602,7 @@ function AdminExamManagement() {
                           <button
                             className="admin-exam-delete-button"
                             disabled={actionLoading === exam._id}
-                            onClick={() =>
-                              handleExamAction(exam._id, "delete")
-                            }
+                            onClick={() => handleExamAction(exam._id, "delete")}
                           >
                             Delete
                           </button>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import LoadingScreen from "./LoadingScreen";
 import AdminAnalytics from "./AdminAnalytics";
 import AdminSettings from "./AdminSettings";
 import AdminQuestions from "./AdminQuestions";
@@ -92,7 +93,10 @@ function AdminDashboard() {
             <p>Monitor your CS ExitPrep platform.</p>
 
             {statsLoading ? (
-              <p>Loading dashboard statistics...</p>
+              <LoadingScreen
+                title="Loading administrator dashboard..."
+                message="Retrieving platform statistics and activity."
+              />
             ) : statsError ? (
               <p className="admin-error">{statsError}</p>
             ) : (
@@ -136,14 +140,14 @@ function AdminDashboard() {
         return <AdminLearningMaterials />;
 
       case "Exam Management":
-  return <AdminExamManagement />;
+        return <AdminExamManagement />;
 
       case "AI Question Review":
         return <AdminAIQuestionReview />;
       case "Analytics":
         return <AdminAnalytics />;
-        case "Settings":
-  return <AdminSettings />;
+      case "Settings":
+        return <AdminSettings />;
 
       case "Analytics":
         return <h2>Platform Analytics</h2>;

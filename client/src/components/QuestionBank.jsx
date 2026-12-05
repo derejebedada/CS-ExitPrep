@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import "./QuestionBank.css";
+import LoadingScreen from "./LoadingScreen";
 
 import {
   getCurriculum,
@@ -277,27 +278,27 @@ function QuestionBank() {
   );
 
   // Calculate statistics based on the student's current location.
-const statsQuestions = selectedTopic
-  ? currentTopic?.questions || []
-  : selectedSubject
-    ? currentSubject?.topics.flatMap((topic) => topic.questions) || []
-    : selectedTheme
-      ? currentTheme?.subjects.flatMap((subject) =>
-          subject.topics.flatMap((topic) => topic.questions),
-        ) || []
-      : questions;
+  const statsQuestions = selectedTopic
+    ? currentTopic?.questions || []
+    : selectedSubject
+      ? currentSubject?.topics.flatMap((topic) => topic.questions) || []
+      : selectedTheme
+        ? currentTheme?.subjects.flatMap((subject) =>
+            subject.topics.flatMap((topic) => topic.questions),
+          ) || []
+        : questions;
 
-const easyCount = statsQuestions.filter(
-  (question) => question.difficulty?.toLowerCase() === "easy",
-).length;
+  const easyCount = statsQuestions.filter(
+    (question) => question.difficulty?.toLowerCase() === "easy",
+  ).length;
 
-const mediumCount = statsQuestions.filter(
-  (question) => question.difficulty?.toLowerCase() === "medium",
-).length;
+  const mediumCount = statsQuestions.filter(
+    (question) => question.difficulty?.toLowerCase() === "medium",
+  ).length;
 
-const hardCount = statsQuestions.filter(
-  (question) => question.difficulty?.toLowerCase() === "hard",
-).length;
+  const hardCount = statsQuestions.filter(
+    (question) => question.difficulty?.toLowerCase() === "hard",
+  ).length;
 
   const resetNavigation = () => {
     setSelectedTheme(null);
@@ -542,10 +543,10 @@ const hardCount = statsQuestions.filter(
 
       {/* LOADING AND ERROR STATES */}
       {loading ? (
-        <div className="qb-empty-state">
-          <h3>Loading your question bank...</h3>
-          <p>Please wait while we load the curriculum and questions.</p>
-        </div>
+        <LoadingScreen
+          title="Loading your question bank..."
+          message="Organizing your curriculum and questions."
+        />
       ) : error ? (
         <div className="qb-empty-state">
           <h3>Unable to load the question bank</h3>

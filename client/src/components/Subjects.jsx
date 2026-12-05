@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import LoadingScreen from "./LoadingScreen";
 
 import {
   getCurriculum,
@@ -1240,11 +1241,10 @@ function Subjects() {
       </section>
 
       {loading ? (
-        <div className="subjects-status">
-          <div className="subjects-loader"></div>
-          <h3>Loading your curriculum...</h3>
-          <p>Getting your subjects and topics from the database.</p>
-        </div>
+        <LoadingScreen
+          title="Loading your curriculum..."
+          message="Getting your subjects and topics from the database."
+        />
       ) : error ? (
         <div className="subjects-status subjects-status-error">
           <span>!</span>

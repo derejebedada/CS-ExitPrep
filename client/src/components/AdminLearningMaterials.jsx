@@ -1,5 +1,6 @@
 
 import { useEffect, useMemo, useState } from "react";
+import LoadingScreen from "./LoadingScreen";
 
 import {
   getCurriculum,
@@ -427,13 +428,14 @@ function AdminLearningMaterials() {
   // 10. LOADING SCREEN
   // ========================================
 
-  if (loading && materials.length === 0) {
-    return (
-      <div className="admin-learning-materials">
-        <p>Loading learning materials...</p>
-      </div>
-    );
-  }
+ if (loading && materials.length === 0) {
+  return (
+    <LoadingScreen
+      title="Loading learning materials..."
+      message="Retrieving your educational resources from the database."
+    />
+  );
+}
 
   // ========================================
   // 11. MAIN INTERFACE

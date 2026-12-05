@@ -1,10 +1,9 @@
-
 import { useEffect, useState } from "react";
+import LoadingScreen from "./LoadingScreen";
 import { getAdminAnalytics } from "../services/api";
 import "./AdminAnalytics.css";
 
-const formatNumber = (value) =>
-  new Intl.NumberFormat().format(value || 0);
+const formatNumber = (value) => new Intl.NumberFormat().format(value || 0);
 
 const AdminAnalytics = () => {
   const [analytics, setAnalytics] = useState(null);
@@ -28,13 +27,12 @@ const AdminAnalytics = () => {
 
     loadAnalytics();
   }, []);
-
   if (loading) {
     return (
-      <div className="analytics-state">
-        <div className="analytics-spinner" />
-        <p>Loading platform analytics...</p>
-      </div>
+      <LoadingScreen
+        title="Loading platform analytics..."
+        message="Analyzing student performance and platform activity."
+      />
     );
   }
 
@@ -43,9 +41,7 @@ const AdminAnalytics = () => {
       <div className="analytics-error">
         <h3>Unable to load analytics</h3>
         <p>{error}</p>
-        <button onClick={() => window.location.reload()}>
-          Try Again
-        </button>
+        <button onClick={() => window.location.reload()}>Try Again</button>
       </div>
     );
   }
@@ -56,12 +52,12 @@ const AdminAnalytics = () => {
 
   const registrationMaximum = Math.max(
     1,
-    ...analytics.registrationTrend.map((item) => item.registrations)
+    ...analytics.registrationTrend.map((item) => item.registrations),
   );
 
   const practiceMaximum = Math.max(
     1,
-    ...practice.dailyActivity.map((item) => item.attempts)
+    ...practice.dailyActivity.map((item) => item.attempts),
   );
 
   const difficultyColors = {
@@ -252,15 +248,11 @@ const AdminAnalytics = () => {
                     <div
                       className="analytics-chart-bar practice-chart-bar"
                       style={{
-                        height: `${
-                          (item.attempts / practiceMaximum) * 100
-                        }%`,
+                        height: `${(item.attempts / practiceMaximum) * 100}%`,
                       }}
                     />
                   </div>
-                  <span>
-                    {new Date(`${item.date}T00:00:00`).getDate()}
-                  </span>
+                  <span>{new Date(`${item.date}T00:00:00`).getDate()}</span>
                 </div>
               ))}
             </div>
@@ -353,9 +345,7 @@ const AdminAnalytics = () => {
                     }}
                   />
                 </div>
-                <span>
-                  {new Date(`${item.date}T00:00:00`).getDate()}
-                </span>
+                <span>{new Date(`${item.date}T00:00:00`).getDate()}</span>
               </div>
             ))}
           </div>

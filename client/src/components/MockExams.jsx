@@ -6,6 +6,7 @@ import {
 } from "../services/api";
 import ExamInterface from "./ExamInterface";
 import "./MockExams.css";
+import LoadingScreen from "./LoadingScreen";
 
 // Original examination formats
 const defaultExams = [
@@ -300,9 +301,10 @@ function MockExams() {
       </div>
 
       {isLoadingExams && (
-        <div className="exam-loading">
-          Loading administrator examinations...
-        </div>
+        <LoadingScreen
+          title="Preparing your examinations..."
+          message="Loading available mock exams and examination details."
+        />
       )}
 
       {examLoadError && <div className="exam-error">{examLoadError}</div>}

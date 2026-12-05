@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import LoadingScreen from "./LoadingScreen";
 import { getAllStudents, updateStudentStatus } from "../services/api";
 import "./AdminStudents.css";
 
@@ -80,9 +81,14 @@ function AdminStudents() {
     return matchesSearch && matchesStatus;
   });
 
-  if (loading) {
-    return <p>Loading students...</p>;
-  }
+ if (loading) {
+  return (
+    <LoadingScreen
+      title="Loading student records..."
+      message="Retrieving student information from the database."
+    />
+  );
+}
 
   return (
     <div className="admin-students">

@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef } from "react";
+import LoadingScreen from "./LoadingScreen";
 
 import {
   getCurriculum,
@@ -745,7 +746,12 @@ function AdminQuestions() {
   // ==========================================
 
   if (loading && questions.length === 0) {
-    return <p>Loading questions...</p>;
+    return (
+      <LoadingScreen
+        title="Loading question management..."
+        message="Retrieving questions from your question bank."
+      />
+    );
   }
 
   // ==========================================

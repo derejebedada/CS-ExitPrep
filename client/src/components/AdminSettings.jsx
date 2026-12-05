@@ -1,5 +1,5 @@
-
 import { useEffect, useState } from "react";
+import LoadingScreen from "./LoadingScreen";
 
 import {
   getAdminProfile,
@@ -26,15 +26,15 @@ const AdminSettings = () => {
   const [success, setSuccess] = useState("");
 
   // Password form state
-const [passwordData, setPasswordData] = useState({
-  currentPassword: "",
-  newPassword: "",
-  confirmPassword: "",
-});
+  const [passwordData, setPasswordData] = useState({
+    currentPassword: "",
+    newPassword: "",
+    confirmPassword: "",
+  });
 
-const [passwordSaving, setPasswordSaving] = useState(false);
-const [passwordError, setPasswordError] = useState("");
-const [passwordSuccess, setPasswordSuccess] = useState("");
+  const [passwordSaving, setPasswordSaving] = useState(false);
+  const [passwordError, setPasswordError] = useState("");
+  const [passwordSuccess, setPasswordSuccess] = useState("");
 
   useEffect(() => {
     const loadProfile = async () => {
@@ -74,17 +74,17 @@ const [passwordSuccess, setPasswordSuccess] = useState("");
   };
 
   // Handle password form changes
-const handlePasswordChange = (event) => {
-  const { name, value } = event.target;
+  const handlePasswordChange = (event) => {
+    const { name, value } = event.target;
 
-  setPasswordData((previous) => ({
-    ...previous,
-    [name]: value,
-  }));
+    setPasswordData((previous) => ({
+      ...previous,
+      [name]: value,
+    }));
 
-  setPasswordError("");
-  setPasswordSuccess("");
-};
+    setPasswordError("");
+    setPasswordSuccess("");
+  };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -113,9 +113,7 @@ const handlePasswordChange = (event) => {
       setProfile(updatedProfile);
       setOriginalProfile(updatedProfile);
 
-      setSuccess(
-        response.message || "Profile updated successfully."
-      );
+      setSuccess(response.message || "Profile updated successfully.");
     } catch (err) {
       setError(err.message || "Failed to update profile.");
     } finally {
@@ -130,75 +128,66 @@ const handlePasswordChange = (event) => {
   };
 
   // Submit password change
-const handlePasswordSubmit = async (event) => {
-  event.preventDefault();
+  const handlePasswordSubmit = async (event) => {
+    event.preventDefault();
 
-  setPasswordError("");
-  setPasswordSuccess("");
+    setPasswordError("");
+    setPasswordSuccess("");
 
-  const {
-    currentPassword,
-    newPassword,
-    confirmPassword,
-  } = passwordData;
+    const { currentPassword, newPassword, confirmPassword } = passwordData;
 
-  if (!currentPassword || !newPassword || !confirmPassword) {
-    setPasswordError("Please complete all password fields.");
-    return;
-  }
+    if (!currentPassword || !newPassword || !confirmPassword) {
+      setPasswordError("Please complete all password fields.");
+      return;
+    }
 
-  if (newPassword.length < 8 || newPassword.length > 128) {
-    setPasswordError(
-      "New password must contain between 8 and 128 characters."
-    );
-    return;
-  }
+    if (newPassword.length < 8 || newPassword.length > 128) {
+      setPasswordError(
+        "New password must contain between 8 and 128 characters.",
+      );
+      return;
+    }
 
-  if (newPassword !== confirmPassword) {
-    setPasswordError("New passwords do not match.");
-    return;
-  }
+    if (newPassword !== confirmPassword) {
+      setPasswordError("New passwords do not match.");
+      return;
+    }
 
-  if (currentPassword === newPassword) {
-    setPasswordError(
-      "New password must be different from your current password."
-    );
-    return;
-  }
+    if (currentPassword === newPassword) {
+      setPasswordError(
+        "New password must be different from your current password.",
+      );
+      return;
+    }
 
-  try {
-    setPasswordSaving(true);
+    try {
+      setPasswordSaving(true);
 
-    const response = await changeAdminPassword(passwordData);
+      const response = await changeAdminPassword(passwordData);
 
-    setPasswordSuccess(
-      response.message || "Password changed successfully."
-    );
+      setPasswordSuccess(response.message || "Password changed successfully.");
 
-    setPasswordData({
-      currentPassword: "",
-      newPassword: "",
-      confirmPassword: "",
-    });
-  } catch (err) {
-    setPasswordError(
-      err.message || "Failed to change password."
-    );
-  } finally {
-    setPasswordSaving(false);
-  }
-};
+      setPasswordData({
+        currentPassword: "",
+        newPassword: "",
+        confirmPassword: "",
+      });
+    } catch (err) {
+      setPasswordError(err.message || "Failed to change password.");
+    } finally {
+      setPasswordSaving(false);
+    }
+  };
 
   const hasChanges =
     profile.fullName !== originalProfile.fullName ||
     profile.email !== originalProfile.email;
-
   if (loading) {
     return (
-      <div className="admin-settings-loading">
-        <div className="settings-spinner" />
-        <p>Loading admin settings...</p>
-      </div>
+      <LoadingScreen
+        title="Loading administrator settings..."
+        message="Retrieving your account preferences and configuration."
+      />
     );
   }
 
@@ -227,10 +216,7 @@ const handlePasswordSubmit = async (event) => {
           </div>
         </div>
 
-        <form
-          className="settings-form-card"
-          onSubmit={handleSubmit}
-        >
+        <form className="settings-form-card" onSubmit={handleSubmit}>
           <div className="settings-card-heading">
             <div>
               <h3>Profile Information</h3>
@@ -239,17 +225,9 @@ const handlePasswordSubmit = async (event) => {
             <span>👤</span>
           </div>
 
-          {error && (
-            <div className="settings-message error">
-              {error}
-            </div>
-          )}
+          {error && <div className="settings-message error">{error}</div>}
 
-          {success && (
-            <div className="settings-message success">
-              {success}
-            </div>
-          )}
+          {success && <div className="settings-message success">{success}</div>}
 
           <div className="settings-form-group">
             <label htmlFor="admin-fullName">Full Name</label>
@@ -280,9 +258,7 @@ const handlePasswordSubmit = async (event) => {
               placeholder="Enter your email address"
             />
 
-            <small>
-              Your email address must be unique.
-            </small>
+            <small>Your email address must be unique.</small>
           </div>
 
           <div className="settings-form-actions">
@@ -305,7 +281,7 @@ const handlePasswordSubmit = async (event) => {
           </div>
         </form>
 
-                {/* CHANGE PASSWORD FORM */}
+        {/* CHANGE PASSWORD FORM */}
         <form
           className="settings-form-card settings-password-card"
           onSubmit={handlePasswordSubmit}
@@ -319,21 +295,15 @@ const handlePasswordSubmit = async (event) => {
           </div>
 
           {passwordError && (
-            <div className="settings-message error">
-              {passwordError}
-            </div>
+            <div className="settings-message error">{passwordError}</div>
           )}
 
           {passwordSuccess && (
-            <div className="settings-message success">
-              {passwordSuccess}
-            </div>
+            <div className="settings-message success">{passwordSuccess}</div>
           )}
 
           <div className="settings-form-group">
-            <label htmlFor="currentPassword">
-              Current Password
-            </label>
+            <label htmlFor="currentPassword">Current Password</label>
 
             <input
               id="currentPassword"
@@ -348,9 +318,7 @@ const handlePasswordSubmit = async (event) => {
           </div>
 
           <div className="settings-form-group">
-            <label htmlFor="newPassword">
-              New Password
-            </label>
+            <label htmlFor="newPassword">New Password</label>
 
             <input
               id="newPassword"
@@ -365,15 +333,11 @@ const handlePasswordSubmit = async (event) => {
               placeholder="Enter your new password"
             />
 
-            <small>
-              Use at least 8 characters.
-            </small>
+            <small>Use at least 8 characters.</small>
           </div>
 
           <div className="settings-form-group">
-            <label htmlFor="confirmPassword">
-              Confirm New Password
-            </label>
+            <label htmlFor="confirmPassword">Confirm New Password</label>
 
             <input
               id="confirmPassword"
@@ -395,9 +359,7 @@ const handlePasswordSubmit = async (event) => {
               className="settings-save-button"
               disabled={passwordSaving}
             >
-              {passwordSaving
-                ? "Updating Password..."
-                : "Update Password"}
+              {passwordSaving ? "Updating Password..." : "Update Password"}
             </button>
           </div>
         </form>
@@ -407,8 +369,8 @@ const handlePasswordSubmit = async (event) => {
           <div>
             <h3>Account Security</h3>
             <p>
-              Your password is securely stored as a hash and is
-              never displayed in your profile settings.
+              Your password is securely stored as a hash and is never displayed
+              in your profile settings.
             </p>
           </div>
         </div>
